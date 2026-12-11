@@ -41,12 +41,20 @@ const CLOSE_DELAY_MS = 180;
  * popup itself, so moving the pointer into it does not close it), and
  * persistent (it stays until dismissed or the pointer leaves).
  *
- * Only one popup is open at a time; the open id lives here rather than in each
+ * Only one popup is open at a time; the open key lives here rather than in each
  * card, which is what stops a fast drag across the wall leaving a trail of them.
+ *
+ * **The key carries the layout, not just the person.** Every person is rendered
+ * twice — once in the canopy, once in the curve — and the inactive copy is only
+ * `display: none`. Its Popover is still mounted, and Radix portals the content
+ * out of the hidden subtree, so a bare person id opened BOTH: two popups per
+ * hover, one of them anchored to a zero-size hidden trigger and so floating
+ * away from the face (client report, 2026-12-12). `canopy:3` / `curve:3` keeps
+ * the two copies independent.
  */
 export function TestimonialsSection({ id, testimonials }: { id?: string; testimonials: Testimonial[] }) {
   const { t } = useTranslation();
-  const [openId, setOpenId] = useState<number | null>(null);
+  const [openId, setOpenId] = useState<string | null>(null);
   const closeTimer = useRef<number | null>(null);
 
   const cancelClose = useCallback(() => {
@@ -57,7 +65,7 @@ export function TestimonialsSection({ id, testimonials }: { id?: string; testimo
   }, []);
 
   const open = useCallback(
-    (cardId: number) => {
+    (cardId: string) => {
       cancelClose();
       setOpenId(cardId);
     },
@@ -111,7 +119,7 @@ export function TestimonialsSection({ id, testimonials }: { id?: string; testimo
                   width: `${TESTIMONIAL_CARD_WIDTH}%`,
                 }}
               >
-                <TestimonialCard person={person} {...cardProps} />
+                <TestimonialCard person={person} cardKey={`canopy:${person.id}`} {...cardProps} />
               </div>
             ))}
 
@@ -231,8 +239,8 @@ function TestimonialCurve({
 }: {
   testimonials: Testimonial[];
   label: string;
-  openId: number | null;
-  onOpen: (id: number) => void;
+  openId: string | null;
+  onOpen: (key: string) => void;
   onScheduleClose: () => void;
   onCancelClose: () => void;
 }) {
@@ -334,7 +342,7 @@ function TestimonialCurve({
             // side padding (half a card) with it.
             className="w-28 shrink-0 snap-center will-change-transform sm:w-32"
           >
-            <TestimonialCard person={person} {...cardProps} />
+            <TestimonialCard person={person} cardKey={`curve:${person.id}`} {...cardProps} />
           </div>
         ))}
       </div>
@@ -344,19 +352,22 @@ function TestimonialCurve({
 
 function TestimonialCard({
   person,
+  cardKey,
   openId,
   onOpen,
   onScheduleClose,
   onCancelClose,
 }: {
   person: Testimonial;
-  openId: number | null;
-  onOpen: (id: number) => void;
+  /** Unique per rendered copy — see the note on `TestimonialsSection`. */
+  cardKey: string;
+  openId: string | null;
+  onOpen: (key: string) => void;
   onScheduleClose: () => void;
   onCancelClose: () => void;
 }) {
   const { t } = useTranslation();
-  const isOpen = openId === person.id;
+  const isOpen = openId === cardKey;
 
   const initials = person.name
     .split(' ')
@@ -368,7 +379,7 @@ function TestimonialCard({
   return (
     <Popover
       open={isOpen}
-      onOpenChange={(next) => (next ? onOpen(person.id) : onScheduleClose())}
+      onOpenChange={(next) => (next ? onOpen(cardKey) : onScheduleClose())}
     >
       <PopoverTrigger asChild>
         <button
@@ -376,7 +387,7 @@ function TestimonialCard({
           onPointerEnter={(event) => {
             // Touch fires pointerenter immediately before the click, which would
             // open and then instantly toggle shut. Only a real pointer hovers.
-            if (event.pointerType === 'mouse') onOpen(person.id);
+            if (event.pointerType === 'mouse') onOpen(cardKey);
           }}
           onPointerLeave={(event) => {
             if (event.pointerType === 'mouse') onScheduleClose();
@@ -391,9 +402,9 @@ function TestimonialCard({
              * a `type="button"` has no default action to lose.
              */
             if (isOpen) event.preventDefault();
-            else onOpen(person.id);
+            else onOpen(cardKey);
           }}
-          onFocus={() => onOpen(person.id)}
+          onFocus={() => onOpen(cardKey)}
           onBlur={onScheduleClose}
           /*
            * `w-full` — the WIDTH IS THE WRAPPER'S JOB. In the canopy the wrapper
