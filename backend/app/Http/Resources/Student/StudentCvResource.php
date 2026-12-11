@@ -6,6 +6,7 @@ namespace App\Http\Resources\Student;
 
 use App\Models\StudentCv;
 use App\Services\Student\StudentPhotoService;
+use App\Support\DocumentSummary;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -36,6 +37,14 @@ class StudentCvResource extends JsonResource
             'sections' => $this->sections,
             'photo_url' => app(StudentPhotoService::class)->url($this->student),
             'updated_at' => $this->exists ? $this->updated_at?->toIso8601String() : null,
+            /*
+             * The student has one CV: this built one or an uploaded PDF. `active`
+             * says which is theirs (null: neither yet); `upload` describes the
+             * PDF, kept even while the built CV is the active one. No URL — the
+             * file comes from GET /student/cv/upload/file.
+             */
+            'active' => $this->student->activeCvSource()?->value,
+            'upload' => DocumentSummary::from($this->student->cvMedia()),
         ];
     }
 }

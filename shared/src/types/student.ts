@@ -24,6 +24,17 @@ export interface StudentDocumentLink {
 
 export type StudentDocumentType = 'cv' | 'profile-video';
 
+/** Mirrors `App\Enums\CvSource`: where a student's one CV comes from. */
+export type StudentCvSource = 'uploaded' | 'built';
+
+export interface StudentActiveCv {
+  source: StudentCvSource;
+  /** The uploaded file's name; null for a built CV. */
+  file_name: string | null;
+  /** When it was uploaded, or when the built CV was last saved. */
+  updated_at: string | null;
+}
+
 export interface Student {
   id: number;
   student_id: string;
@@ -49,14 +60,14 @@ export interface Student {
   is_registered: boolean;
   registered_at: string | null;
   profile_photo_url: string | null;
+  /**
+   * The student's one CV — an uploaded PDF or one built in the portal — or null
+   * for none. Staff see only the one in use.
+   */
+  active_cv: StudentActiveCv | null;
+  /** The uploaded PDF, reported only while it is the CV in use (`active_cv.source === 'uploaded'`). */
   cv: StudentDocument;
   profile_video: StudentDocument;
-  /**
-   * The CV the student wrote in the CV Builder — separate from `cv`, the file
-   * staff upload. Sent on the detail endpoint only (absent from the list); null
-   * when the student has not saved one.
-   */
-  built_cv?: { updated_at: string | null } | null;
   imported_by?: string | null;
   created_at: string;
   updated_at: string;
@@ -82,6 +93,7 @@ export interface StudentListFilters {
   search?: string;
   status?: 'all' | 'active' | 'blocked' | 'registered' | 'pending';
   visa_status?: VisaStatus | 'all';
+  cv?: 'all' | StudentCvSource | 'none';
   sort?: 'student_id' | 'full_name' | 'created_at' | 'registered_at';
   direction?: 'asc' | 'desc';
   per_page?: number;

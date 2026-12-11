@@ -11,7 +11,6 @@ import {
   Eye,
   Factory,
   FileText,
-  FileUser,
   GraduationCap,
   IdCard,
   Languages,
@@ -40,16 +39,17 @@ import {
   useStudent,
   useDeleteStudent,
   useDeleteStudentPhoto,
-  useDownloadStudentBuiltCv,
+  useOpenStudentCv,
   useOpenStudentDocument,
   useToggleBlockStudent,
   useUploadStudentPhoto,
 } from '@/features/admin/students/hooks/useStudents';
 import { StudentFormDialog } from '@/features/admin/students/components/StudentFormDialog';
+import { CV_SOURCE_LABELS } from '@/features/admin/students/studentCvLabels';
 import { formatBytes, formatDate, formatDateTime, initials, labelizeVisaStatus } from '@/lib/formatters';
 import { cn } from '@/lib/utils';
 import { paths } from '@/routes/paths';
-import type { StudentDocument } from '@shared/types/student';
+import type { StudentActiveCv, StudentDocument } from '@shared/types/student';
 
 const MAX_PHOTO_BYTES = 2 * 1024 * 1024;
 const ACCEPTED_PHOTO_TYPES = ['image/jpeg', 'image/png'];
@@ -64,7 +64,7 @@ export function StudentDetailPage() {
   const uploadPhoto = useUploadStudentPhoto(studentId);
   const deletePhoto = useDeleteStudentPhoto(studentId);
   const openDocument = useOpenStudentDocument(studentId);
-  const downloadBuiltCv = useDownloadStudentBuiltCv(studentId);
+  const openCv = useOpenStudentCv();
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -221,12 +221,12 @@ export function StudentDetailPage() {
 
               <Separator className="sm:col-span-2" />
 
-              <DocumentRow
-                icon={FileText}
-                label="CV"
-                document={student.cv}
-                onOpen={() => openDocument.mutate('cv')}
-                opening={openDocument.isPending && openDocument.variables === 'cv'}
+              <CvRow
+                cv={student.active_cv}
+                onOpen={() => {
+                  if (student.active_cv) openCv.mutate({ id: student.id, source: student.active_cv.source });
+                }}
+                opening={openCv.isPending}
               />
               <DocumentRow
                 icon={Video}
@@ -235,34 +235,6 @@ export function StudentDetailPage() {
                 onOpen={() => openDocument.mutate('profile-video')}
                 opening={openDocument.isPending && openDocument.variables === 'profile-video'}
               />
-
-              <div className="flex items-start gap-3 sm:col-span-2">
-                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
-                  <FileUser className="size-4" />
-                </div>
-                <div className="min-w-0 flex-1">
-                  <p className="text-xs text-muted-foreground">CV built by the student</p>
-                  <p className="truncate text-sm font-medium">
-                    {student.built_cv ? `Last saved ${formatDateTime(student.built_cv.updated_at)}` : '—'}
-                  </p>
-                </div>
-                {student.built_cv && (
-                  <Button
-                    size="xs"
-                    variant="outline"
-                    className="shrink-0"
-                    onClick={() => downloadBuiltCv.mutate()}
-                    disabled={downloadBuiltCv.isPending}
-                  >
-                    {downloadBuiltCv.isPending ? (
-                      <Loader2 className="size-3.5 animate-spin" />
-                    ) : (
-                      <Download className="size-3.5" />
-                    )}{' '}
-                    Download PDF
-                  </Button>
-                )}
-              </div>
 
               <Separator className="sm:col-span-2" />
 
@@ -371,6 +343,59 @@ function DocumentRow({
             {opening ? <Loader2 className="size-3.5 animate-spin" /> : <Eye className="size-3.5" />} View
           </Button>
         </div>
+      )}
+    </div>
+  );
+}
+
+/**
+ * The student's one CV — an uploaded PDF or one they built in the portal. Staff
+ * see only the one in use; the student chooses it in the portal.
+ */
+function CvRow({
+  cv,
+  onOpen,
+  opening,
+}: {
+  cv: StudentActiveCv | null;
+  onOpen: () => void;
+  opening: boolean;
+}) {
+  const detail = !cv
+    ? '—'
+    : cv.source === 'uploaded'
+      ? (cv.file_name ?? 'Uploaded PDF')
+      : `Built in the portal · saved ${formatDateTime(cv.updated_at)}`;
+
+  return (
+    <div className="flex items-start gap-3">
+      <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+        <FileText className="size-4" />
+      </div>
+      <div className="min-w-0 flex-1">
+        <p className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          CV
+          {cv && (
+            <Badge variant={cv.source === 'built' ? 'accent' : 'secondary'} className="px-1.5 py-0 text-[10px]">
+              {CV_SOURCE_LABELS[cv.source]}
+            </Badge>
+          )}
+        </p>
+        <p className="truncate text-sm font-medium" title={detail}>
+          {detail}
+        </p>
+      </div>
+      {cv && (
+        <Button size="xs" variant="outline" className="shrink-0" onClick={onOpen} disabled={opening}>
+          {opening ? (
+            <Loader2 className="size-3.5 animate-spin" />
+          ) : cv.source === 'built' ? (
+            <Download className="size-3.5" />
+          ) : (
+            <Eye className="size-3.5" />
+          )}{' '}
+          {cv.source === 'built' ? 'Download' : 'View'}
+        </Button>
       )}
     </div>
   );

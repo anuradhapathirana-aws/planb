@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Resources;
 
+use App\Enums\CvSource;
 use App\Models\Student;
 use App\Services\Student\StudentPhotoService;
 use App\Support\DocumentSummary;
@@ -15,6 +16,8 @@ class StudentResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $source = $this->activeCvSource();
+
         return [
             'id' => $this->id,
             'student_id' => $this->student_id,
@@ -39,21 +42,38 @@ class StudentResource extends JsonResource
             // A signed link, not a storage URL: only reachable by whoever was
             // allowed to load this record.
             'profile_photo_url' => app(StudentPhotoService::class)->url($this->resource),
-            // Metadata only. Neither file has a URL here by design — reading one
-            // needs a fresh signed link from /students/{id}/documents/{type}/link.
-            'cv' => DocumentSummary::from($this->cvMedia()),
-            'profile_video' => DocumentSummary::from($this->profileVideoMedia()),
             /*
-             * The CV the student wrote in the CV Builder — separate from the `cv`
-             * file above, which staff upload. Detail view only (the list does not
-             * load it); the PDF itself comes from /students/{id}/built-cv/pdf.
+             * The student's one CV: an uploaded PDF or the one they built in the
+             * portal. Staff see only the one in use — a CV the student set aside
+             * stays theirs. Uploaded: open it via a signed link from
+             * /students/{id}/documents/cv/link. Built: /students/{id}/built-cv/pdf.
              */
-            'built_cv' => $this->whenLoaded('builtCv', fn (): ?array => $this->builtCv === null ? null : [
-                'updated_at' => $this->builtCv->updated_at?->toIso8601String(),
-            ]),
+            'active_cv' => $this->activeCv(),
+            // The uploaded PDF, for the edit form's upload slot — reported only
+            // while it is the CV in use. Metadata only, never a URL.
+            'cv' => DocumentSummary::from($source === CvSource::Uploaded ? $this->cvMedia() : null),
+            'profile_video' => DocumentSummary::from($this->profileVideoMedia()),
             'imported_by' => $this->whenLoaded('importedBy', fn () => $this->importedBy?->name),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),
         ];
+    }
+
+    /** @return array{source: string, file_name: string|null, updated_at: string|null}|null */
+    private function activeCv(): ?array
+    {
+        return match ($this->activeCvSource()) {
+            CvSource::Uploaded => [
+                'source' => CvSource::Uploaded->value,
+                'file_name' => DocumentSummary::from($this->cvMedia())['file_name'],
+                'updated_at' => $this->cvMedia()?->created_at?->toIso8601String(),
+            ],
+            CvSource::Built => [
+                'source' => CvSource::Built->value,
+                'file_name' => null,
+                'updated_at' => $this->builtCv?->updated_at?->toIso8601String(),
+            ],
+            null => null,
+        };
     }
 }

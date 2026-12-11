@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Admin;
 
+use App\Enums\CvSource;
 use App\Enums\StudentDocumentType;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Student\ImportStudentsRequest;
@@ -15,6 +16,7 @@ use App\Http\Requests\Student\UploadStudentProfileVideoRequest;
 use App\Http\Resources\StudentResource;
 use App\Models\Student;
 use App\Services\Cv\CvPdfService;
+use App\Services\Cv\StudentCvSourceService;
 use App\Services\Student\StudentDocumentService;
 use App\Services\Student\StudentManagementService;
 use Illuminate\Http\JsonResponse;
@@ -27,6 +29,7 @@ class StudentManagementController extends Controller
         private readonly StudentManagementService $students,
         private readonly StudentDocumentService $documents,
         private readonly CvPdfService $cvPdf,
+        private readonly StudentCvSourceService $cvSources,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -34,7 +37,7 @@ class StudentManagementController extends Controller
         $this->authorize('viewAny', Student::class);
 
         $paginated = $this->students->list($request->only([
-            'search', 'status', 'visa_status', 'sort', 'direction', 'per_page',
+            'search', 'status', 'visa_status', 'cv', 'sort', 'direction', 'per_page',
         ]));
 
         return response()->json([
@@ -76,11 +79,14 @@ class StudentManagementController extends Controller
     {
         $this->authorize('view', $student);
 
-        $cv = $student->builtCv;
+        // Only the student's chosen CV is shown to staff; a built CV they set aside is theirs alone.
+        abort_unless(
+            $student->activeCvSource() === CvSource::Built,
+            Response::HTTP_NOT_FOUND,
+            'This student has no built CV in use.',
+        );
 
-        abort_if($cv === null, Response::HTTP_NOT_FOUND, 'This student has not built a CV yet.');
-
-        return $this->cvPdf->download($cv, $student);
+        return $this->cvPdf->download($student->builtCv, $student);
     }
 
     public function update(UpdateStudentRequest $request, Student $student): JsonResponse
@@ -129,7 +135,8 @@ class StudentManagementController extends Controller
 
     public function uploadCv(UploadStudentCvRequest $request, Student $student): JsonResponse
     {
-        $updated = $this->documents->attach($student, StudentDocumentType::Cv, $request->file('cv'));
+        // Staff upload on the student's behalf; like any upload it becomes their CV.
+        $updated = $this->cvSources->upload($student, $request->file('cv'));
 
         return response()->json(['data' => new StudentResource($updated)]);
     }
@@ -139,7 +146,7 @@ class StudentManagementController extends Controller
         $this->authorize('update', $student);
 
         return response()->json([
-            'data' => new StudentResource($this->documents->remove($student, StudentDocumentType::Cv)),
+            'data' => new StudentResource($this->cvSources->removeUpload($student)),
         ]);
     }
 
@@ -170,6 +177,13 @@ class StudentManagementController extends Controller
     public function documentLink(Student $student, StudentDocumentType $document): JsonResponse
     {
         $this->authorize('view', $student);
+
+        // An uploaded CV the student has set aside for their built one is not shown to staff.
+        abort_if(
+            $document === StudentDocumentType::Cv && $student->activeCvSource() !== CvSource::Uploaded,
+            Response::HTTP_NOT_FOUND,
+            'This student has no uploaded CV in use.',
+        );
 
         abort_if(
             $student->getFirstMedia($document->collection()) === null,

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Enums\CvSource;
 use App\Enums\VisaStatus;
 use Database\Factories\StudentFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -75,6 +76,7 @@ class Student extends Authenticatable implements HasMedia
             'registered_at' => 'datetime',
             'email_verified_at' => 'datetime',
             'anonymised_at' => 'datetime',
+            'cv_source' => CvSource::class,
         ];
     }
 
@@ -203,11 +205,26 @@ class Student extends Authenticatable implements HasMedia
 
     /**
      * The CV the student wrote in the CV Builder. Named apart from `cvMedia()`,
-     * which is the PDF an admin uploads to the record — the two are separate.
+     * the uploaded PDF. A student may keep both, but only one is their CV —
+     * see `cv_source` and `activeCvSource()`.
      */
     public function builtCv(): HasOne
     {
         return $this->hasOne(StudentCv::class);
+    }
+
+    /**
+     * Which of the two is this student's CV, or null for none. `cv_source` is
+     * kept by `StudentCvSourceService`; this also checks the chosen one still
+     * exists, so a stale value can never point staff at a missing file.
+     */
+    public function activeCvSource(): ?CvSource
+    {
+        return match ($this->cv_source) {
+            CvSource::Uploaded => $this->cvMedia() !== null ? CvSource::Uploaded : null,
+            CvSource::Built => $this->builtCv !== null ? CvSource::Built : null,
+            null => null,
+        };
     }
 
     public function wishlist(): HasMany

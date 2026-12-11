@@ -141,7 +141,7 @@ class StudentAccountService
 
             $student->forceFill(array_merge(
                 array_fill_keys(self::PERSONAL_COLUMNS, null),
-                ['is_blocked' => true, 'anonymised_at' => now()],
+                ['is_blocked' => true, 'anonymised_at' => now(), 'cv_source' => null],
             ))->save();
 
             $student->delete();

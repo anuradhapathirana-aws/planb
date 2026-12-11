@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Student;
 
+use App\Enums\CvSource;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
@@ -21,7 +22,7 @@ class StudentManagementService
      */
     public function list(array $filters): LengthAwarePaginator
     {
-        $query = Student::query()->with(['industry', 'profession', 'media']);
+        $query = Student::query()->with(['industry', 'profession', 'media', 'builtCv:id,student_id,updated_at']);
 
         if (! empty($filters['search'])) {
             $search = $filters['search'];
@@ -44,6 +45,13 @@ class StudentManagementService
 
         if (! empty($filters['visa_status'])) {
             $query->where('visa_status', $filters['visa_status']);
+        }
+
+        // `cv_source` is kept in step with the files by StudentCvSourceService.
+        if (in_array($filters['cv'] ?? null, CvSource::values(), true)) {
+            $query->where('cv_source', $filters['cv']);
+        } elseif (($filters['cv'] ?? null) === 'none') {
+            $query->whereNull('cv_source');
         }
 
         $sortable = ['student_id', 'full_name', 'created_at', 'registered_at'];

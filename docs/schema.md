@@ -56,6 +56,7 @@ Columns below marked "nullable" stay nullable at the DB level (CSV-imported rows
 | profession_id | unsignedBigInteger, nullable, FK → `professions.id`, ON DELETE SET NULL | FR-ADM-012. One profession per student; many students can share a profession. Must belong to `industry_id` when both are set (validated in `StoreStudentRequest`/`UpdateStudentRequest`, not a DB constraint). **Required** on the admin form. |
 | visa_status | enum: `visit`, `employment`, nullable | PHP enum `App\Enums\VisaStatus`. **Required** on the admin form. |
 | languages_spoken | json, nullable | array of strings |
+| cv_source | string(16), nullable, indexed | Which of the student's CVs is **the** CV: `uploaded` (the `cv` media file) or `built` (`student_cvs`). Null = no CV. Kept by `StudentCvSourceService`; see `student_cvs`. |
 | is_blocked | boolean, default false | FR-ADM-005 |
 | registered_at | timestamp, nullable | null = imported but not yet claimed on mobile. Set on the first successful sign-in, and at creation for a self-registered student |
 | imported_by | unsignedBigInteger, nullable, FK → `users.id` | audit: who bulk-imported this row |
@@ -507,7 +508,7 @@ Courses a student has saved with the heart on a course tile. One row per (studen
 
 ## `student_cvs`
 
-The CV a student writes in the **CV Builder** (December 2026, at the client's request — not in the SRS). Free to every student, **one CV per student, one shared layout**. Not the same thing as the `cv` media collection on `students`, which is a PDF staff upload; the two never overwrite each other. Written only by `App\Services\Cv\StudentCvService`; rendered to PDF by `App\Services\Cv\CvPdfService` (dompdf, `resources/views/cv/standard.blade.php`).
+The CV a student writes in the **CV Builder** (December 2026, at the client's request — not in the SRS). Free to every student, **one CV per student, one shared layout**. Not the same thing as the `cv` media collection on `students`, the uploaded PDF (by the student in the portal, or by staff); the two never overwrite each other. **A student has one CV**: `students.cv_source` (`uploaded` / `built` / null, a `CvSource`) names the one in use, and only that one is shown to staff. The newest one saved or uploaded is put in use; the student can switch back. Kept by `App\Services\Cv\StudentCvSourceService` — every write that adds or removes either CV goes through it, which is what lets the admin list filter on the column. Migration `2026_12_12_090000` added it and set it to the newer CV for students who already had one. Written only by `App\Services\Cv\StudentCvService`; rendered to PDF by `App\Services\Cv\CvPdfService` (dompdf, `resources/views/cv/standard.blade.php`).
 
 **No row until the student first saves.** Until then `GET /student/cv` returns an unsaved draft filled from the profile. After that the personal columns are the CV's own copy: editing the CV never changes the profile, and a profile edit never overwrites the CV. The photo is not stored here — the CV uses the profile photo.
 

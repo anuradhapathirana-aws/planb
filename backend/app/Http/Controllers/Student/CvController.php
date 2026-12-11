@@ -4,14 +4,20 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers\Student;
 
+use App\Enums\CvSource;
+use App\Enums\StudentDocumentType;
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Cv\ChooseCvSourceRequest;
 use App\Http\Requests\Cv\SaveStudentCvRequest;
+use App\Http\Requests\Student\UploadProfileCvRequest;
 use App\Http\Resources\Student\CvLayoutResource;
 use App\Http\Resources\Student\StudentCvResource;
 use App\Models\Student;
 use App\Models\StudentCv;
 use App\Services\Cv\CvPdfService;
 use App\Services\Cv\StudentCvService;
+use App\Services\Cv\StudentCvSourceService;
+use App\Services\Student\StudentDocumentService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -26,6 +32,8 @@ class CvController extends Controller
     public function __construct(
         private readonly StudentCvService $cvs,
         private readonly CvPdfService $pdf,
+        private readonly StudentCvSourceService $sources,
+        private readonly StudentDocumentService $documents,
     ) {}
 
     public function show(Request $request): JsonResponse
@@ -51,6 +59,38 @@ class CvController extends Controller
         $cv = $this->cvs->unsaved($request->validated());
 
         return response()->json(['data' => new CvLayoutResource($this->pdf->layout($cv))]);
+    }
+
+    /** A ready-made PDF instead of a built CV. It becomes the student's CV. */
+    public function upload(UploadProfileCvRequest $request): JsonResponse
+    {
+        $student = $this->sources->upload($this->student($request), $request->file('cv'));
+
+        return $this->respond($this->cvs->forStudent($student), $student);
+    }
+
+    public function removeUpload(Request $request): JsonResponse
+    {
+        $student = $this->sources->removeUpload($this->student($request));
+
+        return $this->respond($this->cvs->forStudent($student), $student);
+    }
+
+    /** The student's own uploaded PDF, so they can check what staff will see. */
+    public function uploadFile(Request $request): Response
+    {
+        return $this->documents->fileResponse($this->student($request), StudentDocumentType::Cv);
+    }
+
+    /** Switch between the uploaded PDF and the built CV. */
+    public function choose(ChooseCvSourceRequest $request): JsonResponse
+    {
+        $student = $this->sources->choose(
+            $this->student($request),
+            CvSource::from($request->validated('source')),
+        );
+
+        return $this->respond($this->cvs->forStudent($student), $student);
     }
 
     public function pdf(Request $request): Response

@@ -647,7 +647,12 @@ export function StudentFormDialog({ open, onOpenChange, student }: StudentFormDi
                 label="CV"
                 icon={FileText}
                 accept="application/pdf,.pdf"
-                hint="PDF, up to 5MB"
+                hint={
+                  // A student has one CV. Their built one is kept, but an upload takes its place.
+                  student?.active_cv?.source === 'built' && !savedCv?.has_file
+                    ? 'PDF, up to 5MB. This student uses a CV built in the portal — an upload becomes their CV instead.'
+                    : 'PDF, up to 5MB'
+                }
                 fileName={isEditing ? (savedCv?.has_file ? savedCv.file_name : null) : (stagedCv?.name ?? null)}
                 fileSizeBytes={isEditing ? savedCv?.file_size_bytes : (stagedCv?.size ?? null)}
                 busy={cvBusy}

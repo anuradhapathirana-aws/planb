@@ -21,7 +21,12 @@ import {
   uploadStudentProfileVideo,
 } from '@/api/students.api';
 import { getValidationErrors } from '@shared/lib/serverErrors';
-import type { StudentDocumentType, StudentFormValues, StudentListFilters } from '@shared/types/student';
+import type {
+  StudentCvSource,
+  StudentDocumentType,
+  StudentFormValues,
+  StudentListFilters,
+} from '@shared/types/student';
 
 const studentsKey = (filters: StudentListFilters) => ['students', filters] as const;
 
@@ -202,18 +207,31 @@ export function useDeleteStudentProfileVideo(id: number) {
 }
 
 /**
+ * Opens a student's one CV, whichever kind it is: an uploaded PDF opens in a
+ * new tab from a fresh signed link; a CV built in the portal downloads as the
+ * same PDF the student gets. Takes the student per call, so one instance can
+ * serve every row of the list (`variables.id` says which row is busy).
+ */
+export function useOpenStudentCv() {
+  return useMutation({
+    mutationFn: async ({ id, source }: { id: number; source: StudentCvSource }) => {
+      if (source === 'built') {
+        await downloadStudentBuiltCv(id);
+        return;
+      }
+
+      const { url } = await fetchStudentDocumentLink(id, 'cv');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    },
+    onError: () => toast.error('Could not open the CV. Please try again.'),
+  });
+}
+
+/**
  * Opens a document in a new tab. A mutation rather than a query because the
  * signed link is short-lived — it has to be minted at the moment of the click,
  * never served from cache.
  */
-/** Downloads the CV the student built in the portal's CV Builder. */
-export function useDownloadStudentBuiltCv(id: number) {
-  return useMutation({
-    mutationFn: () => downloadStudentBuiltCv(id),
-    onError: () => toast.error('Could not download the CV. Please try again.'),
-  });
-}
-
 export function useOpenStudentDocument(id: number) {
   return useMutation({
     mutationFn: (document: StudentDocumentType) => fetchStudentDocumentLink(id, document),
