@@ -37,7 +37,9 @@ class StudentDocumentService
 
     public function remove(Student $student, StudentDocumentType $type): Student
     {
-        $student->clearMediaCollection($type->collection());
+        // Clears what is loaded: reload first, so a list read earlier in the
+        // request (before an upload) can't make this delete nothing.
+        $student->load('media')->clearMediaCollection($type->collection());
 
         return $student->fresh(['media']);
     }

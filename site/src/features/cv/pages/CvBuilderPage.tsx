@@ -15,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ConfirmDialog } from '@/components/shared/ConfirmDialog';
 import { EmptyState } from '@/components/shared/EmptyState';
 import { downloadCvPdf, saveCv } from '@/api/cv.api';
+import { CvChoiceCard } from '@/features/cv/components/CvChoiceCard';
 import { CvFormSection } from '@/features/cv/components/CvFormParts';
 import { CvPersonalFields } from '@/features/cv/components/CvPersonalFields';
 import { CvPhotoField } from '@/features/cv/components/CvPhotoField';
@@ -291,6 +292,9 @@ function CvBuilderForm({ cv, initial }: { cv: StudentCv; initial: StudentCvValue
             {actions}
           </div>
         </header>
+
+        {/* One CV per student: the one built below, or a PDF they already have. */}
+        <CvChoiceCard cv={cv} />
 
         <div className="flex gap-2.5 rounded-lg border border-primary/15 bg-primary-soft px-3 py-2.5 text-sm text-foreground">
           <Info className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />

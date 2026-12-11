@@ -156,6 +156,11 @@ Route::middleware(['auth:student-web,student', 'student.actor', 'student.active'
     // The preview's page breaks: a layout without the PDF bytes, asked once the
     // student pauses typing. Past the limit the preview keeps its own estimate.
     Route::post('cv/layout', [CvController::class, 'layout'])->middleware('throttle:40,1');
+    // One CV per student: an uploaded PDF or the built one. `cv/active` switches.
+    Route::post('cv/upload', [CvController::class, 'upload'])->middleware('throttle:10,1');
+    Route::delete('cv/upload', [CvController::class, 'removeUpload']);
+    Route::get('cv/upload/file', [CvController::class, 'uploadFile'])->middleware('throttle:20,1');
+    Route::put('cv/active', [CvController::class, 'choose'])->middleware('throttle:30,1');
 
     /*
      * Account deletion (Google Play policy). Two steps: email a confirmation

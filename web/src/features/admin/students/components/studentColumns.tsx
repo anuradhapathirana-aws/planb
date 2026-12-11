@@ -2,6 +2,7 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { Pencil, ShieldOff, ShieldCheck, Trash2 } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { RowActions } from '@/components/shared/RowActions';
+import { StudentCvCell } from '@/features/admin/students/components/StudentCvCell';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { formatDate, initials, labelizeVisaStatus } from '@/lib/formatters';
 import type { Student } from '@shared/types/student';
@@ -10,9 +11,18 @@ interface StudentColumnActions {
   onEdit: (student: Student) => void;
   onToggleBlock: (student: Student) => void;
   onDelete: (student: Student) => void;
+  onOpenCv: (student: Student) => void;
+  /** The row whose CV is being fetched, so only its button spins. */
+  openingCvId: number | null;
 }
 
-export function getStudentColumns({ onEdit, onToggleBlock, onDelete }: StudentColumnActions): ColumnDef<Student>[] {
+export function getStudentColumns({
+  onEdit,
+  onToggleBlock,
+  onDelete,
+  onOpenCv,
+  openingCvId,
+}: StudentColumnActions): ColumnDef<Student>[] {
   return [
     {
       id: 'student',
@@ -60,6 +70,17 @@ export function getStudentColumns({ onEdit, onToggleBlock, onDelete }: StudentCo
           </div>
         );
       },
+    },
+    {
+      id: 'cv',
+      header: 'CV',
+      cell: ({ row }) => (
+        <StudentCvCell
+          cv={row.original.active_cv}
+          opening={openingCvId === row.original.id}
+          onOpen={() => onOpenCv(row.original)}
+        />
+      ),
     },
     {
       id: 'registered_at',

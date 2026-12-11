@@ -315,17 +315,15 @@ class StudentCvTest extends TestCase
 
     public function test_an_admin_can_download_a_students_built_cv(): void
     {
-        $this->student->builtCv()->create($this->validCv());
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+        $admin = $this->admin();
 
-        Role::firstOrCreate(['name' => RoleName::SuperAdmin->value, 'guard_name' => 'web']);
-        $admin = User::factory()->create();
-        $admin->assignRole(RoleName::SuperAdmin->value);
-
-        $this->actingAs($admin)->getJson("/api/v1/admin/students/{$this->student->id}")
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}")
             ->assertOk()
-            ->assertJsonStructure(['data' => ['built_cv' => ['updated_at']]]);
+            ->assertJsonPath('data.active_cv.source', 'built')
+            ->assertJsonStructure(['data' => ['active_cv' => ['updated_at']]]);
 
-        $this->actingAs($admin)->get("/api/v1/admin/students/{$this->student->id}/built-cv/pdf")
+        $this->asAdmin($admin)->get("/api/v1/admin/students/{$this->student->id}/built-cv/pdf")
             ->assertOk()
             ->assertHeader('Content-Type', 'application/pdf');
     }
@@ -344,7 +342,162 @@ class StudentCvTest extends TestCase
         $admin = User::factory()->create();
         $admin->assignRole(RoleName::SuperAdmin->value);
 
-        $this->actingAs($admin)->getJson("/api/v1/admin/students/{$this->student->id}/built-cv/pdf")
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}/built-cv/pdf")
             ->assertNotFound();
+    }
+
+    // ------------------------------------------------- one CV: upload or build
+
+    public function test_a_student_can_upload_a_pdf_and_it_becomes_their_cv(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])
+            ->assertOk()
+            ->assertJsonPath('data.active', 'uploaded')
+            ->assertJsonPath('data.upload.has_file', true)
+            ->assertJsonPath('data.upload.file_name', 'my-cv.pdf');
+
+        $this->assertSame('uploaded', $this->student->fresh()->cv_source?->value);
+    }
+
+    public function test_only_a_pdf_can_be_uploaded(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+
+        $this->asStudent()->postJson('/api/v1/student/cv/upload', ['cv' => UploadedFile::fake()->image('cv.png')])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('cv');
+    }
+
+    public function test_the_cv_saved_last_is_the_cv_and_the_other_is_kept(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])->assertOk();
+
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())
+            ->assertOk()
+            ->assertJsonPath('data.active', 'built')
+            // The uploaded PDF is set aside, not deleted.
+            ->assertJsonPath('data.upload.has_file', true);
+    }
+
+    public function test_a_student_can_switch_back_to_their_upload(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])->assertOk();
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+
+        $this->asStudent()->putJson('/api/v1/student/cv/active', ['source' => 'uploaded'])
+            ->assertOk()
+            ->assertJsonPath('data.active', 'uploaded');
+
+        // Staff see only the CV in use: the built one is now out of their reach.
+        $admin = $this->admin();
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}")
+            ->assertJsonPath('data.active_cv.source', 'uploaded')
+            ->assertJsonPath('data.cv.has_file', true);
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}/built-cv/pdf")
+            ->assertNotFound();
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}/documents/cv/link")
+            ->assertOk();
+    }
+
+    public function test_an_uploaded_cv_set_aside_is_hidden_from_staff(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])->assertOk();
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+
+        $admin = $this->admin();
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}")
+            ->assertJsonPath('data.active_cv.source', 'built')
+            ->assertJsonPath('data.cv.has_file', false);
+        $this->asAdmin($admin)->getJson("/api/v1/admin/students/{$this->student->id}/documents/cv/link")
+            ->assertNotFound();
+    }
+
+    public function test_a_student_cannot_choose_a_cv_they_do_not_have(): void
+    {
+        $this->asStudent()->putJson('/api/v1/student/cv/active', ['source' => 'uploaded'])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('source');
+    }
+
+    public function test_removing_the_upload_falls_back_to_the_built_cv(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])->assertOk();
+
+        $this->asStudent()->deleteJson('/api/v1/student/cv/upload')
+            ->assertOk()
+            ->assertJsonPath('data.active', 'built')
+            ->assertJsonPath('data.upload.has_file', false);
+    }
+
+    public function test_a_student_can_open_their_own_upload(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])->assertOk();
+
+        $this->asStudent()->get('/api/v1/student/cv/upload/file')
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+    }
+
+    public function test_an_admin_upload_becomes_the_students_cv(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+
+        $this->asAdmin($this->admin())->post("/api/v1/admin/students/{$this->student->id}/cv", ['cv' => $this->pdf()])
+            ->assertOk()
+            ->assertJsonPath('data.active_cv.source', 'uploaded');
+    }
+
+    public function test_the_students_list_shows_and_filters_by_cv(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+        $withoutCv = Student::factory()->create();
+        $admin = $this->admin();
+
+        $this->asAdmin($admin)->getJson('/api/v1/admin/students?cv=built')
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $this->student->id)
+            ->assertJsonPath('data.0.active_cv.source', 'built');
+
+        $ids = collect($this->asAdmin($admin)->getJson('/api/v1/admin/students?cv=none')->json('data'))->pluck('id');
+        $this->assertTrue($ids->contains($withoutCv->id));
+        $this->assertFalse($ids->contains($this->student->id));
+    }
+
+    private function admin(): User
+    {
+        Role::firstOrCreate(['name' => RoleName::SuperAdmin->value, 'guard_name' => 'web']);
+        $admin = User::factory()->create();
+        $admin->assignRole(RoleName::SuperAdmin->value);
+
+        return $admin;
+    }
+
+    /**
+     * Signs the admin in for the next requests, dropping the student a test may
+     * have acted as first — guards cache their user between test requests.
+     */
+    private function asAdmin(User $admin): self
+    {
+        $this->app['auth']->forgetGuards();
+        Sanctum::actingAs($admin, ['*'], 'sanctum');
+
+        return $this;
+    }
+
+    private function pdf(): UploadedFile
+    {
+        return UploadedFile::fake()->createWithContent('my-cv.pdf', "%PDF-1.4\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF");
     }
 }

@@ -23,6 +23,8 @@ class StudentCvService
     /** Nearly every Plan B student is a Sri Lankan heading to the UAE. Editable. */
     private const DEFAULT_NATIONALITY = 'Sri Lankan';
 
+    public function __construct(private readonly StudentCvSourceService $sources) {}
+
     public function forStudent(Student $student): StudentCv
     {
         return $student->builtCv ?? $this->draftFor($student);
@@ -34,6 +36,8 @@ class StudentCvService
         $cv = $student->builtCv()->updateOrCreate([], $this->attributes($data));
 
         $student->setRelation('builtCv', $cv);
+        // The CV saved last is the student's CV — this one, now.
+        $this->sources->builtSaved($student);
 
         return $cv;
     }

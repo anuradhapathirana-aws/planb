@@ -7,6 +7,8 @@
  * ordered list whose item shape depends on the section's `type`.
  */
 
+import type { StudentCvSource, StudentDocument } from './student';
+
 export const CV_SECTION_TYPES = [
   'experience',
   'education',
@@ -76,9 +78,19 @@ export interface StudentCv {
   /** The profile photo's signed link: the CV uses that photo. */
   photo_url: string | null;
   updated_at: string | null;
+  /**
+   * A student has one CV: this built one or an uploaded PDF. Which one is
+   * theirs — the one staff see — or null when they have neither yet.
+   */
+  active: StudentCvSource | null;
+  /** The uploaded PDF, kept even while the built CV is the active one. */
+  upload: StudentDocument;
 }
 
-export type StudentCvPayload = Omit<StudentCv, 'is_saved' | 'photo_url' | 'updated_at' | 'full_name'> & {
+export type StudentCvPayload = Omit<
+  StudentCv,
+  'is_saved' | 'photo_url' | 'updated_at' | 'full_name' | 'active' | 'upload'
+> & {
   full_name: string;
 };
 

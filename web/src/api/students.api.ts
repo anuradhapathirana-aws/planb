@@ -14,6 +14,7 @@ export async function fetchStudents(filters: StudentListFilters): Promise<Pagina
   const params = { ...filters };
   if (params.status === 'all') delete params.status;
   if (params.visa_status === 'all') delete params.visa_status;
+  if (params.cv === 'all') delete params.cv;
 
   const { data } = await apiClient.get<PaginatedResponse<Student>>('/admin/students', { params });
   return data;
