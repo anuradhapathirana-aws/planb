@@ -9,6 +9,7 @@ use App\Http\Controllers\Student\AuthController;
 use App\Http\Controllers\Student\ChecklistController;
 use App\Http\Controllers\Student\CourseCategoryController;
 use App\Http\Controllers\Student\CourseController;
+use App\Http\Controllers\Student\CvController;
 use App\Http\Controllers\Student\EnrolmentController;
 use App\Http\Controllers\Student\HomeController;
 use App\Http\Controllers\Student\LearnerController;
@@ -142,6 +143,19 @@ Route::middleware(['auth:student-web,student', 'student.actor', 'student.active'
     Route::put('profile', [ProfileController::class, 'update']);
     Route::post('profile/photo', [ProfileController::class, 'uploadPhoto']);
     Route::delete('profile/photo', [ProfileController::class, 'deletePhoto']);
+
+    /*
+     * The CV Builder — free to every student, one CV each, one shared layout.
+     * No id in the path: it is always the caller's own CV. The PDF is built on
+     * the server so every client gets the same file; building one costs real
+     * CPU, so it is throttled harder than the rest.
+     */
+    Route::get('cv', [CvController::class, 'show']);
+    Route::put('cv', [CvController::class, 'update'])->middleware('throttle:30,1');
+    Route::get('cv/pdf', [CvController::class, 'pdf'])->middleware('throttle:10,1');
+    // The preview's page breaks: a layout without the PDF bytes, asked once the
+    // student pauses typing. Past the limit the preview keeps its own estimate.
+    Route::post('cv/layout', [CvController::class, 'layout'])->middleware('throttle:40,1');
 
     /*
      * Account deletion (Google Play policy). Two steps: email a confirmation

@@ -43,6 +43,14 @@ class StudentResource extends JsonResource
             // needs a fresh signed link from /students/{id}/documents/{type}/link.
             'cv' => DocumentSummary::from($this->cvMedia()),
             'profile_video' => DocumentSummary::from($this->profileVideoMedia()),
+            /*
+             * The CV the student wrote in the CV Builder — separate from the `cv`
+             * file above, which staff upload. Detail view only (the list does not
+             * load it); the PDF itself comes from /students/{id}/built-cv/pdf.
+             */
+            'built_cv' => $this->whenLoaded('builtCv', fn (): ?array => $this->builtCv === null ? null : [
+                'updated_at' => $this->builtCv->updated_at?->toIso8601String(),
+            ]),
             'imported_by' => $this->whenLoaded('importedBy', fn () => $this->importedBy?->name),
             'created_at' => $this->created_at?->toIso8601String(),
             'updated_at' => $this->updated_at?->toIso8601String(),

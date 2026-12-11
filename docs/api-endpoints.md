@@ -44,6 +44,7 @@ The two are kept strictly apart. Sanctum does **not** do this on its own — see
 | POST | `/admin/students/{student}/profile-video` | Super Admin, Support Agent | Multipart `profile_video` (mp4/mov, max 10MB). The "3 minutes" is guidance shown in the UI, not a server rule — reading a duration would need ffprobe. Private disk, single file. |
 | DELETE | `/admin/students/{student}/profile-video` | Super Admin, Support Agent | Removes the profile video. |
 | GET | `/admin/students/{student}/documents/{document}/link` | any admin role | `{document}` is `cv` or `profile-video`. Returns `{ url, expires_at }` — a 30-minute signed link to `GET /v1/students/{student}/documents/{document}`, which sits outside the auth group (a `<video>` element and a PDF viewer send no cookies, so the signature is the authorization). 404 when nothing is on file. `StudentResource` never carries a file URL: it exposes `cv` / `profile_video` as `{ has_file, file_name, file_size_bytes, uploaded_at }`. |
+| GET | `/admin/students/{student}/built-cv/pdf` | any admin role | The CV the student wrote in the CV Builder, as the same PDF they download (`application/pdf`, `attachment`, `Cache-Control: private, no-store`). Streamed through the admin session — no signed link exists. 404 when the student has not saved one. `GET /admin/students/{student}` carries `built_cv: { updated_at } \| null` (detail only, not the list). Throttled 20/min. |
 | POST | `/admin/students/import` | Super Admin | Multipart `file` (CSV, max 2MB). Header row: `student_id` (required), `full_name`, `email`, `contact_number` (optional). Returns `{ imported, skipped, failed, errors: [{row, student_id, message}] }`. Existing `student_id`s are skipped, not errored. |
 
 ## Industries & Professions (FR-ADM-012)
@@ -258,8 +259,21 @@ Notes:
 - **Two steps on purpose.** Holding a signed-in phone is not enough: the mailbox has to confirm. A deletion code only works here, and a sign-in code never works here.
 - Unlike sign-in, these may explain their failures: the caller is already authenticated as the account holder, so there is nothing to enumerate.
 - **Every token on every device is revoked**, so the app must treat 204 as signed out. A replayed request gets 401.
-- Removed: profile details, photo, CV, profile video, lesson progress, paper attempts, checklist ticks, wishlist. **Kept for finance:** orders, payments (receipts and bank reference), enrolments, service purchases, and the `student_id`.
+- Removed: profile details, photo, CV, CV Builder CV, profile video, lesson progress, paper attempts, checklist ticks, wishlist. **Kept for finance:** orders, payments (receipts and bank reference), enrolments, service purchases, and the `student_id`.
 - The email address is freed: the same person can register again as a new, empty account with Google.
+
+### CV Builder
+
+Free to every student; one CV each, one shared layout. No id in any path — it is always the caller's own CV. Table and section shapes: `schema.md`, `student_cvs`.
+
+| Method | Path | Notes |
+|---|---|---|
+| GET | `/student/cv` | `StudentCvResource`: `{ is_saved, full_name, headline, email, phone, address, nationality, date_of_birth, summary, sections[], photo_url, updated_at }`. Before the first save this is a **draft built from the profile** (`is_saved: false`) and nothing is written. `photo_url` is the profile photo's signed link — the CV uses that photo, changed through `/student/profile/photo`. |
+| PUT | `/student/cv` | The whole CV in one request (same fields minus `is_saved`, `photo_url`, `updated_at`). 422 keys name the exact row, e.g. `sections.2.items.0.title`. Sinhala/Tamil text is refused (the PDF font cannot print it). Never changes the profile. Throttled 30/min. |
+| GET | `/student/cv/pdf` | The saved CV as an A4 PDF, built on the server (dompdf), so every client gets the same file. `attachment; filename=<Name>_CV.pdf`, `Cache-Control: private, no-store`. 404 until the CV has been saved. Throttled 10/min. |
+| POST | `/student/cv/layout` | Where the PDF's pages would break for the CV in the request body (same body and validation as `PUT /student/cv`), so the builder's preview shows the download's pages. Lays the CV out with the PDF renderer; **writes nothing**. Returns `{ pages, breaks }`: each break is the `data-block` key of the block a later page begins with — `header`, `summary-{line}` or `{section index}-{item index}`, counting from 0. 422 like a save. Throttled 40/min. |
+
+`Content-Disposition` is in CORS `exposed_headers`, so a browser client fetching the PDF as a blob can read the file name.
 
 **Not editable, and silently ignored if sent:** `email` (it is the credential — changing it needs a verify-old-then-verify-new flow, so it goes through support for now), `student_id` and `full_name` (admin-owned identity), `visa_status` (admin-verified), `is_blocked`, `registered_at`. `profession_id` must belong to `industry_id`. Minimum age 18, matching the admin form.
 

@@ -67,7 +67,7 @@ Profile photo: **Spatie Media Library** (`media` table, package-managed), collec
 **Account deletion is anonymisation, not a hard delete.** Orders, payments and enrolments cascade from `students` and are finance records Plan B must keep, so `App\Services\Student\StudentAccountService` keeps the row and removes the person:
 
 - **Cleared to null:** `full_name`, `email`, `google_sub`, `email_verified_at`, `contact_number`, `address`, `date_of_birth`, `highest_qualification`, `bio`, `industry_id`, `profession_id`, `visa_status`, `languages_spoken`. Nulling `email` and `google_sub` frees the address, so the same person can later register again as a new student.
-- **Deleted:** every Sanctum token, all login codes, video and programme progress, paper attempts and answers, checklist ticks, wishlist, and the `profile_photo`, `cv` and `profile_video` media.
+- **Deleted:** every Sanctum token, all login codes, video and programme progress, paper attempts and answers, checklist ticks, wishlist, the CV Builder CV (`student_cvs`), and the `profile_photo`, `cv` and `profile_video` media.
 - **Set:** `is_blocked = true`, `anonymised_at = now()`, and the row is soft-deleted, so every sign-in path refuses it.
 - **Kept:** `student_id`, `registered_at`, `imported_by`, and the student's `orders`, `payments` (including receipts and bank reference) and `enrolments`, `service_purchases`.
 
@@ -504,6 +504,35 @@ Courses a student has saved with the heart on a course tile. One row per (studen
 | created_at / updated_at | timestamps | `created_at` orders the wishlist, newest save first. |
 
 `unique(student_id, course_programme_id)` — also the index every read uses ("this student's saved courses").
+
+## `student_cvs`
+
+The CV a student writes in the **CV Builder** (December 2026, at the client's request — not in the SRS). Free to every student, **one CV per student, one shared layout**. Not the same thing as the `cv` media collection on `students`, which is a PDF staff upload; the two never overwrite each other. Written only by `App\Services\Cv\StudentCvService`; rendered to PDF by `App\Services\Cv\CvPdfService` (dompdf, `resources/views/cv/standard.blade.php`).
+
+**No row until the student first saves.** Until then `GET /student/cv` returns an unsaved draft filled from the profile. After that the personal columns are the CV's own copy: editing the CV never changes the profile, and a profile edit never overwrites the CV. The photo is not stored here — the CV uses the profile photo.
+
+| Column | Type | Notes |
+|---|---|---|
+| id | bigIncrements | |
+| student_id | FK → students, **unique**, cascadeOnDelete | One CV each. Also deleted explicitly on account deletion, since the student row is only soft-deleted. |
+| full_name | string, nullable | Required by the save request. |
+| headline | string(120), nullable | Job title printed under the name. Draft: the profile's profession. |
+| email / phone / address | string, nullable | `phone` 40, `address` 255. |
+| nationality | string(80), nullable | Draft: "Sri Lankan". |
+| date_of_birth | date, nullable | |
+| summary | text, nullable | The "Profile" paragraph, ≤1000 chars. Draft: the profile's `bio`. |
+| sections | json | Ordered list of `{ type, title, items }`. See below. |
+| created_at / updated_at | timestamps | `updated_at` is "last saved", shown in the admin panel. |
+
+**`sections`** — one validated JSON array rather than child tables: it is ordered, repeatable and partly student-named, and nothing ever searches inside a CV. `SaveStudentCvRequest` builds its rules per section type, so the shape is enforced on every write:
+
+- `type` is a `CvSectionType`: `experience`, `education`, `qualifications`, `skills`, `languages`, `references`, `custom`. `education` and `qualifications` must be present; every type but `custom` at most once; up to 5 `custom`, 12 sections in all.
+- `title` — required for `custom` (≤60), must be empty for the rest (their heading is fixed).
+- `items` — ≤15 per section (≤30 skills). The item shape depends on the type, and unknown keys are refused:
+  - `experience` / `education` / `qualifications` / `custom`: `{ title, organisation, location, start, end, is_current, details }`. `start`/`end` are `YYYY-MM`; `end` ≥ `start`; `is_current` drops `end`. `details` ≤1500 chars, one printed bullet per line.
+  - `skills`: `{ name }`. `languages`: `{ name, level }`, `level` a `CvLanguageLevel` (`basic`, `good`, `fluent`, `native`). `references`: `{ name, position, organisation, phone, email }`.
+- Every string is cleaned by `PlainText`, and **Sinhala and Tamil letters are refused**: the PDF font (DejaVu Sans) has no glyphs for them and would print empty boxes. UAE employers read English CVs.
+- An empty section is kept (the student may be filling it later) but prints nothing.
 
 ## `services`
 

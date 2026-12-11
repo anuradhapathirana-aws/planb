@@ -7,6 +7,7 @@ import {
   deleteStudentCv,
   deleteStudentPhoto,
   deleteStudentProfileVideo,
+  downloadStudentBuiltCv,
   fetchNextStudentId,
   fetchStudentDocumentLink,
   fetchStudent,
@@ -205,6 +206,14 @@ export function useDeleteStudentProfileVideo(id: number) {
  * signed link is short-lived — it has to be minted at the moment of the click,
  * never served from cache.
  */
+/** Downloads the CV the student built in the portal's CV Builder. */
+export function useDownloadStudentBuiltCv(id: number) {
+  return useMutation({
+    mutationFn: () => downloadStudentBuiltCv(id),
+    onError: () => toast.error('Could not download the CV. Please try again.'),
+  });
+}
+
 export function useOpenStudentDocument(id: number) {
   return useMutation({
     mutationFn: (document: StudentDocumentType) => fetchStudentDocumentLink(id, document),

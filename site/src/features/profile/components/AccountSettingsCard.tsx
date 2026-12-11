@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ChevronRight, FileText, Heart, Languages, Loader2, LogOut, Mail, Receipt, ShieldCheck } from 'lucide-react';
+import { ChevronRight, FileText, FileUser, Heart, Languages, Loader2, LogOut, Mail, Receipt, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -42,6 +42,9 @@ export function AccountSettingsCard({ onDeleteAccount }: { onDeleteAccount: () =
       </section>
 
       <nav className="divide-y overflow-hidden rounded-xl border bg-card" aria-label={t('profile.title')}>
+        <RowLink icon={FileUser} to={paths.app.cv}>
+          {t('cv.menuLink')}
+        </RowLink>
         <RowLink icon={Receipt} to={paths.app.orders}>
           {t('payment.historyLink')}
         </RowLink>

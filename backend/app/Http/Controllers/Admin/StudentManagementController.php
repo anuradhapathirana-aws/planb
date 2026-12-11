@@ -14,6 +14,7 @@ use App\Http\Requests\Student\UploadStudentPhotoRequest;
 use App\Http\Requests\Student\UploadStudentProfileVideoRequest;
 use App\Http\Resources\StudentResource;
 use App\Models\Student;
+use App\Services\Cv\CvPdfService;
 use App\Services\Student\StudentDocumentService;
 use App\Services\Student\StudentManagementService;
 use Illuminate\Http\JsonResponse;
@@ -25,6 +26,7 @@ class StudentManagementController extends Controller
     public function __construct(
         private readonly StudentManagementService $students,
         private readonly StudentDocumentService $documents,
+        private readonly CvPdfService $cvPdf,
     ) {}
 
     public function index(Request $request): JsonResponse
@@ -60,7 +62,25 @@ class StudentManagementController extends Controller
     {
         $this->authorize('view', $student);
 
-        return response()->json(['data' => new StudentResource($student->load(['importedBy', 'industry', 'profession', 'media']))]);
+        return response()->json(['data' => new StudentResource(
+            $student->load(['importedBy', 'industry', 'profession', 'media', 'builtCv']),
+        )]);
+    }
+
+    /**
+     * The CV the student built themselves, as the same PDF they download.
+     * Streamed through the admin session rather than a signed link: the panel
+     * fetches it with its cookie and saves the blob, so no URL ever exists.
+     */
+    public function builtCvPdf(Student $student): Response
+    {
+        $this->authorize('view', $student);
+
+        $cv = $student->builtCv;
+
+        abort_if($cv === null, Response::HTTP_NOT_FOUND, 'This student has not built a CV yet.');
+
+        return $this->cvPdf->download($cv, $student);
     }
 
     public function update(UpdateStudentRequest $request, Student $student): JsonResponse

@@ -7,9 +7,11 @@ import {
   CalendarDays,
   Camera,
   CreditCard,
+  Download,
   Eye,
   Factory,
   FileText,
+  FileUser,
   GraduationCap,
   IdCard,
   Languages,
@@ -38,6 +40,7 @@ import {
   useStudent,
   useDeleteStudent,
   useDeleteStudentPhoto,
+  useDownloadStudentBuiltCv,
   useOpenStudentDocument,
   useToggleBlockStudent,
   useUploadStudentPhoto,
@@ -61,6 +64,7 @@ export function StudentDetailPage() {
   const uploadPhoto = useUploadStudentPhoto(studentId);
   const deletePhoto = useDeleteStudentPhoto(studentId);
   const openDocument = useOpenStudentDocument(studentId);
+  const downloadBuiltCv = useDownloadStudentBuiltCv(studentId);
   const photoInputRef = useRef<HTMLInputElement>(null);
 
   const [editOpen, setEditOpen] = useState(false);
@@ -231,6 +235,34 @@ export function StudentDetailPage() {
                 onOpen={() => openDocument.mutate('profile-video')}
                 opening={openDocument.isPending && openDocument.variables === 'profile-video'}
               />
+
+              <div className="flex items-start gap-3 sm:col-span-2">
+                <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md bg-secondary text-secondary-foreground">
+                  <FileUser className="size-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs text-muted-foreground">CV built by the student</p>
+                  <p className="truncate text-sm font-medium">
+                    {student.built_cv ? `Last saved ${formatDateTime(student.built_cv.updated_at)}` : '—'}
+                  </p>
+                </div>
+                {student.built_cv && (
+                  <Button
+                    size="xs"
+                    variant="outline"
+                    className="shrink-0"
+                    onClick={() => downloadBuiltCv.mutate()}
+                    disabled={downloadBuiltCv.isPending}
+                  >
+                    {downloadBuiltCv.isPending ? (
+                      <Loader2 className="size-3.5 animate-spin" />
+                    ) : (
+                      <Download className="size-3.5" />
+                    )}{' '}
+                    Download PDF
+                  </Button>
+                )}
+              </div>
 
               <Separator className="sm:col-span-2" />
 

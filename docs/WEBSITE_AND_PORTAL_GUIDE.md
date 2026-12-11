@@ -305,6 +305,7 @@ their typography and their card treatment are theirs, not ours.
 /app/checklist          Pre-departure / arrival checklists
 /app/orders             Orders & payments
 /app/profile            Profile, language, account deletion
+/app/cv                 CV Builder — editor + live preview, PDF made on the server (Dec 2026)
 ```
 
 Sign-in is a **dialog from the header**, not a page. On success it goes to the portal home (`/app`) —

@@ -136,6 +136,8 @@ class StudentAccountService
             $student->checklistProgress()->delete();
             $student->checklistPointProgress()->delete();
             $student->wishlist()->delete();
+            // Name, contact details, work history and referees' details: all personal.
+            $student->builtCv()->delete();
 
             $student->forceFill(array_merge(
                 array_fill_keys(self::PERSONAL_COLUMNS, null),
