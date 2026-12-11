@@ -295,161 +295,164 @@ export const TESTIMONIAL_CARD_WIDTH = 9.9
  * only thing that varies is position. The wall is packed tight on purpose — the
  * gap is under 1% of the field width — so it reads as a crowd.
  *
- * **The faces are PLACEHOLDERS**, seven files in `site/public/images/
- * testimonials/` cycled across the thirteen cards (client instruction,
- * 2026-09-26: keep the sample photographs on the wall for now). They are static
- * assets on purpose — the wall briefly read its photographs out of the live team
- * data, and once the real staff portraits are uploaded that would have shown
- * Plan B's own employees as migrated students beside quotes they never gave.
- * Nothing here touches the team any more.
+ * **Photos.** `student-01.jpg`–`student-08.jpg` are real student portraits
+ * supplied by the client (2026-12-12) and sit on cards 1–8. Cards 9–13 still
+ * cycle the three stock sample photos (`01.jpg`–`03.jpg`) until the rest of the
+ * portraits arrive — swap each `photoUrl` as they come, and delete the samples
+ * once none is referenced. Static assets on purpose: the wall briefly read its
+ * photographs out of the live team data, which would have shown Plan B's own
+ * employees as migrated students beside quotes they never gave.
  *
- * Copies at 320×400, which is comfortably above the ~120px a card renders at, so
- * all seven together are 86KB. `CMS-4` replaces them with real photographs on a
- * testimonial record; the quotes and names are placeholder copy until then.
+ * **Names and quotes are DRAFT copy** written to sit with the photos. Each one
+ * must be replaced with that student's real name and approved words before
+ * launch — a made-up quote under a real face misleads visitors and puts words in
+ * the student's mouth. `CMS-4` moves all of this onto a testimonial record.
+ *
+ * Copies at 320×400, which is comfortably above the ~120px a card renders at.
  */
 export const testimonials: Testimonial[] = [
   // col 1, upper
   {
     id: 1,
-    name: 'Dinesh Fernando',
-    role: 'Welder · Abu Dhabi',
-    photoUrl: '/images/testimonials/01.jpg',
+    name: 'Sachini Madushani',
+    role: 'Front Office Associate · Dubai',
+    photoUrl: '/images/testimonials/student-01.jpg',
     x: 1.0,
     y: 7.4,
     quote:
-      'The Sinhala version made the difference. I could actually follow what each document was for instead of guessing.',
+      'I practised the interview questions every night for two weeks. On the day, the hotel asked almost the same things, and I answered without fear.',
   },
   // col 1, lower
   {
     id: 2,
-    name: 'Shalini Jayawardena',
-    role: 'Accountant · Dubai',
-    photoUrl: '/images/testimonials/02.jpg',
+    name: 'Dilini Hansika',
+    role: 'Accounts Assistant · Sharjah',
+    photoUrl: '/images/testimonials/student-02.jpg',
     x: 1.2,
     y: 20.8,
     quote:
-      'I had been quoted a huge fee by an agent. I did the whole thing myself with the checklist and paid a fraction of it.',
+      'The document checklist told me which certificates needed attesting and in what order. I did not miss a single step, and my visa came through the first time.',
   },
   // col 2, upper
   {
     id: 3,
-    name: 'Kasun Silva',
-    role: 'IT Support · Sharjah',
-    photoUrl: '/images/testimonials/03.jpg',
+    name: 'Nuwan Prasanna',
+    role: 'Sales Executive · Dubai',
+    photoUrl: '/images/testimonials/student-03.jpg',
     x: 11.85,
     y: 3.5,
     quote:
-      'The interview course was the most useful part. I knew exactly what they were going to ask me.',
+      'My old CV was three pages of everything. Plan B helped me cut it to one clean page, and I started getting calls back within a month.',
   },
   // col 2, lower
   {
     id: 4,
-    name: 'Anushka Rajapaksa',
-    role: 'Hotel Manager · Dubai',
-    photoUrl: '/images/testimonials/04.jpg',
+    name: 'Tharushi Nethmini',
+    role: 'Retail Supervisor · Abu Dhabi',
+    photoUrl: '/images/testimonials/student-04.jpg',
     x: 12.25,
     y: 16.7,
     quote:
-      'I finished the lessons on the bus to work. Two months later I had an offer.',
+      'I watched the lessons in Sinhala first and then again in English. By the end I could follow both, and that gave me real confidence.',
   },
   // col 3  — low
   {
     id: 5,
-    name: 'Tharindu Bandara',
-    role: 'Electrician · Al Ain',
-    photoUrl: '/images/testimonials/05.jpg',
+    name: 'Kavindya Rathnayake',
+    role: 'Administrative Assistant · Dubai',
+    photoUrl: '/images/testimonials/student-05.jpg',
     x: 22.7,
     y: 8.4,
     quote:
-      'Everything is in one place. No more folders of photocopies and no more calling people to ask what is next.',
+      'Nobody in my family had worked abroad, so I had no one to ask. Plan B explained every step so simply that I never felt lost.',
   },
   // col 4  — high
   {
     id: 6,
-    name: 'Ishara Gunasekara',
-    role: 'Pharmacist · Dubai',
-    photoUrl: '/images/testimonials/06.jpg',
+    name: 'Isuru Lakshan',
+    role: 'Customer Service Agent · Dubai',
+    photoUrl: '/images/testimonials/student-06.jpg',
     x: 33.55,
     y: 3.1,
     quote:
-      'The after-arrival checklist got me through the Emirates ID and my first tenancy without any help.',
+      'The workplace English and UAE culture lessons helped more than I expected. My first week at work felt normal instead of scary.',
   },
   // col 5  — low
   {
     id: 7,
-    name: 'Ruwan Perera',
-    role: 'Logistics · Jebel Ali',
-    photoUrl: '/images/testimonials/07.jpg',
+    name: 'Sewwandi Perera',
+    role: 'Receptionist · Ajman',
+    photoUrl: '/images/testimonials/student-07.jpg',
     x: 44.4,
     y: 6.8,
     quote:
-      'I had failed one application before. The document list showed me exactly what I had been missing.',
+      'I studied on my phone during my bus ride to work. Being able to pause and go back to any lesson meant I never fell behind.',
   },
   // col 6  — high
   {
     id: 8,
-    name: 'Malsha Wickramasinghe',
-    role: 'Teacher · Sharjah',
-    photoUrl: '/images/testimonials/01.jpg',
+    name: 'Chathurika Jayasinghe',
+    role: 'Office Coordinator · Dubai',
+    photoUrl: '/images/testimonials/student-08.jpg',
     x: 55.25,
     y: 2.7,
     quote:
-      'Being able to switch to Sinhala when I got tired made the long lessons possible.',
+      'After many years at home with my children, I was nervous to start again. The team believed in me, and now I am working in Dubai.',
   },
   // col 7  — low
   {
     id: 9,
-    name: 'Chamara Dissanayake',
-    role: 'Driver · Dubai',
-    photoUrl: '/images/testimonials/02.jpg',
+    name: 'Ruwan Bandara',
+    role: 'Warehouse Supervisor · Jebel Ali',
+    photoUrl: '/images/testimonials/01.jpg',
     x: 66.1,
     y: 7.7,
     quote:
-      'I am not good with computers and I still managed it on my phone. That says everything.',
+      'My first application was rejected because of one missing paper. The checklist showed me exactly what I had missed, and the second try worked.',
   },
   // col 8, upper
   {
     id: 10,
-    name: 'Nadeesha Kumari',
-    role: 'Beautician · Dubai',
-    photoUrl: '/images/testimonials/03.jpg',
+    name: 'Kasun Wijeratne',
+    role: 'IT Support Technician · Sharjah',
+    photoUrl: '/images/testimonials/02.jpg',
     x: 76.95,
     y: 2.5,
     quote:
-      'They answered every question I had, and none of them made me feel stupid for asking.',
+      'The course quizzes showed me where I was weak before the real interview did. That alone was worth it.',
   },
   // col 8, lower
   {
     id: 11,
-    name: 'Sahan Weerasinghe',
-    role: 'Chef · Ras Al Khaimah',
-    photoUrl: '/images/testimonials/04.jpg',
+    name: 'Nadeesha Kumari',
+    role: 'Nursing Assistant · Abu Dhabi',
+    photoUrl: '/images/testimonials/03.jpg',
     x: 76.65,
     y: 16.3,
     quote:
-      'The visa section alone saved me weeks. I would have applied under the wrong category.',
+      'The after-arrival checklist got me through my Emirates ID, bank account and first flat without having to ask anyone for help.',
   },
   // col 9, upper
   {
     id: 12,
-    name: 'Hiruni Abeysekara',
-    role: 'Nurse · Abu Dhabi',
-    photoUrl: '/images/testimonials/05.jpg',
+    name: 'Chamara Dissanayake',
+    role: 'Heavy Vehicle Driver · Dubai',
+    photoUrl: '/images/testimonials/01.jpg',
     x: 87.8,
     y: 7.2,
     quote:
-      'I watched the lessons at night after shifts. Nothing was rushed and I could go back over anything.',
+      'I am not good with computers, but I did the whole course on my phone. If I can do it, anyone can.',
   },
   // col 9, lower
   {
     id: 13,
-    name: 'Lakmal Ratnayake',
-    role: 'Safety Officer · Dubai',
-    photoUrl: '/images/testimonials/06.jpg',
+    name: 'Sahan Weerasinghe',
+    role: 'Commis Chef · Ras Al Khaimah',
+    photoUrl: '/images/testimonials/02.jpg',
     x: 88.0,
     y: 20.4,
     quote:
-      'Worth it just for knowing what the real costs are before you commit to anything.',
+      'I knew the real costs and the right visa type before I spent a single rupee. No agent ever told me that honestly.',
   },
 ]
 

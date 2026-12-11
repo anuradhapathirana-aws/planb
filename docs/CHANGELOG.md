@@ -5,6 +5,8 @@ All notable changes to this project are documented here. Format loosely follows 
 ## Unreleased
 
 ### Changed
+- **Website home page, Our Values (the wall of faces):** the first 8 cards now show real student photos, cropped to the card shape. The other 5 keep the sample photos until the rest arrive. Every card has a new Sri Lankan name, job and quote. **These are draft text:** each one must be replaced with the student's real name and words they have approved before launch.
+- **Fixed: Our Values pop-ups showed twice, or away from the photo.** Hovering a face opened two pop-ups. One of them belonged to the hidden phone copy of the same card, so it appeared in the wrong place. Now only the card you point at opens its pop-up.
 - **One CV per student: upload one or build one.** A student now has a single CV — either the one they build in the portal's CV Builder or a PDF they already have.
   - **Student portal (CV page):** a new "Your CV" card shows both options. The student can upload a PDF (up to 5 MB, click or drag it in), download it back, replace or remove it. The one marked **In use** is the one Plan B sees. Whatever was saved or uploaded last is put in use automatically, and "Use this CV" switches back — nothing is deleted by switching, so a student who uploads a PDF keeps the CV they built.
   - **Admin, Student Detail:** the two rows "CV" and "CV built by the student" are now one **CV** row, with a badge (Uploaded / Built) and a View or Download button. Staff only see the CV in use.
