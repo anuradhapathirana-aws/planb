@@ -49,7 +49,7 @@ Anything describing the API contract — types mirroring an API Resource, a Zod 
 
 ## 3. Tech Stack (Do Not Change Without Asking)
 
-**Backend:** Laravel 11, PHP 8.2+, MySQL 8, Redis, Sanctum (cookie-based SPA auth), Horizon (queues), Spatie Permission, Spatie Media Library, Intervention Image (re-encodes every uploaded image before storage, per §7.4).
+**Backend:** Laravel 11, PHP 8.2+, MySQL 8, Redis, Sanctum (cookie-based SPA auth), Horizon (queues), Spatie Permission, Spatie Media Library, Intervention Image (re-encodes every uploaded image before storage, per §7.4), `barryvdh/laravel-dompdf` (the CV Builder's PDF — built on the server so every client gets the same file; remote fetching stays off).
 
 **Web (`web/`):** React 18, TypeScript, Vite, `vite-plugin-pwa` (PWA), shadcn/ui, Tailwind CSS, TanStack Query (server state), TanStack Table (data grids), React Hook Form + Zod (forms), Zustand (client state), React Router v6, Axios, Lucide React (icons), Recharts (charts), Sonner (toasts), Framer Motion (animations), react-i18next (Sinhala/English), TipTap (rich-text editing for admin-authored content — headless, so the toolbar is our own shadcn buttons).
 

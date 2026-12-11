@@ -10,6 +10,37 @@
 @custom-variant short (@media (min-width: 1024px) and (max-height: 820px));
 
 /*
+ * The CV preview's font: the very DejaVu Sans the server prints the PDF in
+ * (dompdf's own files, cut down to Latin), so a line wraps — and a page breaks —
+ * in the preview exactly where it does in the PDF. Its own family name keeps a
+ * different DejaVu installed on the student's machine from standing in. Only
+ * the CV Builder uses it, and a browser fetches a font only when it is used.
+ */
+@font-face {
+  font-family: "CV DejaVu Sans";
+  src: url("/fonts/cv/dejavu-sans-regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "CV DejaVu Sans";
+  src: url("/fonts/cv/dejavu-sans-bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "CV DejaVu Sans";
+  src: url("/fonts/cv/dejavu-sans-oblique.ttf") format("truetype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: block;
+}
+
+/*
  * Plan B brand tokens. Mirrors `shared/src/theme/tokens.json` and `web/`'s
  * palette so the admin panel, the website and the app are visibly one product.
  *

@@ -51,5 +51,7 @@ export const paths = {
     orders: '/app/orders',
     wishlist: '/app/wishlist',
     profile: '/app/profile',
+    /** The CV Builder. Reached from Profile and the account menu, not a tab. */
+    cv: '/app/cv',
   },
 } as const;

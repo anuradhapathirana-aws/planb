@@ -51,7 +51,12 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    /*
+     * The CV Builder's PDF is fetched as a blob, and the browser hides this
+     * header from a cross-origin script unless it is listed — the download
+     * would then be saved as "CV.pdf" instead of the student's name.
+     */
+    'exposed_headers' => ['Content-Disposition'],
 
     'max_age' => 0,
 

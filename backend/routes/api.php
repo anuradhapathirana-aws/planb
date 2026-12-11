@@ -60,6 +60,9 @@ Route::prefix('v1/admin')->group(function () {
         Route::delete('/students/{student}/cv', [StudentManagementController::class, 'deleteCv']);
         Route::post('/students/{student}/profile-video', [StudentManagementController::class, 'uploadProfileVideo']);
         Route::delete('/students/{student}/profile-video', [StudentManagementController::class, 'deleteProfileVideo']);
+        // The CV the student wrote in the CV Builder, rendered as its PDF.
+        Route::get('/students/{student}/built-cv/pdf', [StudentManagementController::class, 'builtCvPdf'])
+            ->middleware('throttle:20,1');
         // Mints the signed link the browser then opens; the bytes come from the
         // unguarded signed route below, for the reason explained on it.
         Route::get('/students/{student}/documents/{document}/link', [StudentManagementController::class, 'documentLink'])

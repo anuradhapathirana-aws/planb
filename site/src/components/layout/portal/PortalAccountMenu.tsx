@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { ArrowLeft, Globe, Loader2, LogOut, Settings } from 'lucide-react';
+import { ArrowLeft, FileUser, Globe, Loader2, LogOut, Settings } from 'lucide-react';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -49,6 +49,13 @@ export function PortalAccountMenu() {
           <Link to={paths.app.profile}>
             <Settings className="size-4" aria-hidden="true" />
             {t('profile.title')}
+          </Link>
+        </DropdownMenuItem>
+
+        <DropdownMenuItem asChild>
+          <Link to={paths.app.cv}>
+            <FileUser className="size-4" aria-hidden="true" />
+            {t('cv.menuLink')}
           </Link>
         </DropdownMenuItem>
 

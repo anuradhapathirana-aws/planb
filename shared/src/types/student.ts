@@ -51,6 +51,12 @@ export interface Student {
   profile_photo_url: string | null;
   cv: StudentDocument;
   profile_video: StudentDocument;
+  /**
+   * The CV the student wrote in the CV Builder — separate from `cv`, the file
+   * staff upload. Sent on the detail endpoint only (absent from the list); null
+   * when the student has not saved one.
+   */
+  built_cv?: { updated_at: string | null } | null;
   imported_by?: string | null;
   created_at: string;
   updated_at: string;

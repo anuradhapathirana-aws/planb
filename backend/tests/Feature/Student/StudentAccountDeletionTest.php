@@ -152,6 +152,12 @@ class StudentAccountDeletionTest extends TestCase
             'course_programme_id' => $programme->id,
         ]);
 
+        $this->student->builtCv()->create([
+            'full_name' => 'Nimal Perera',
+            'phone' => '+94 77 123 4567',
+            'sections' => [['type' => 'references', 'title' => null, 'items' => [['name' => 'A Referee']]]],
+        ]);
+
         $order = Order::factory()->paid()->create(['student_id' => $this->student->id]);
 
         return [
@@ -289,6 +295,7 @@ class StudentAccountDeletionTest extends TestCase
         $this->assertSame(0, $student->checklistProgress()->count());
         $this->assertSame(0, $student->checklistPointProgress()->count());
         $this->assertSame(0, $student->wishlist()->count());
+        $this->assertNull($student->builtCv()->first());
 
         // Files are gone.
         $this->assertNull($student->getFirstMedia('profile_photo'));

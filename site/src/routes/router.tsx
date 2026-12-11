@@ -84,6 +84,9 @@ const BrowseCoursesPage = lazy(() =>
 const CurrencyConverterPage = lazy(() =>
   import('@/features/tools/pages/CurrencyConverterPage').then((m) => ({ default: m.CurrencyConverterPage })),
 );
+const CvBuilderPage = lazy(() =>
+  import('@/features/cv/pages/CvBuilderPage').then((m) => ({ default: m.CvBuilderPage })),
+);
 const ChecklistPage = lazy(() =>
   import('@/features/checklist/pages/ChecklistPage').then((m) => ({ default: m.ChecklistPage })),
 );
@@ -170,6 +173,7 @@ export const router = createBrowserRouter([
           { path: 'orders', element: <PlaceholderPage title="Orders" task="POR-8" /> },
           { path: 'wishlist', element: <PlaceholderPage title="Saved courses" task="POR-10" /> },
           { path: 'profile', element: <ProfilePage /> },
+          { path: 'cv', element: <CvBuilderPage /> },
         ],
       },
 

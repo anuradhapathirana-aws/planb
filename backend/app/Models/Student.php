@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -198,6 +199,15 @@ class Student extends Authenticatable implements HasMedia
     public function isAnonymised(): bool
     {
         return $this->anonymised_at !== null;
+    }
+
+    /**
+     * The CV the student wrote in the CV Builder. Named apart from `cvMedia()`,
+     * which is the PDF an admin uploads to the record — the two are separate.
+     */
+    public function builtCv(): HasOne
+    {
+        return $this->hasOne(StudentCv::class);
     }
 
     public function wishlist(): HasMany

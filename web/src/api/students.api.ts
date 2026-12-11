@@ -117,6 +117,29 @@ export async function fetchStudentDocumentLink(
   return data.data;
 }
 
+/**
+ * The CV the student built in the portal, as the same PDF they download. It has
+ * no URL: the panel fetches it through its own session and saves the blob.
+ */
+export async function downloadStudentBuiltCv(id: number): Promise<void> {
+  const response = await apiClient.get<Blob>(`/admin/students/${id}/built-cv/pdf`, {
+    responseType: 'blob',
+    timeout: 60_000,
+  });
+
+  const disposition = String(response.headers['content-disposition'] ?? '');
+  const fileName = /filename="?([^";]+)"?/i.exec(disposition)?.[1] ?? 'CV.pdf';
+
+  const url = URL.createObjectURL(response.data);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = fileName;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1_000);
+}
+
 export async function importStudents(file: File): Promise<ImportResult> {
   const formData = new FormData();
   formData.append('file', file);
