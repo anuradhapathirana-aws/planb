@@ -13,6 +13,10 @@ All notable changes to this project are documented here. Format loosely follows 
   - **New endpoints** `GET /student/cv/pdf/link` and `GET /student/cv/upload/link` return a short-lived signed link, because a browser tab cannot carry the app's sign-in token. No new app packages, so it ships without rebuilding the dev client.
 
 ### Changed
+- **Mobile app: new look for the update messages.**
+  - **New version available:** instead of a small strip on Home, a sheet now slides up over Home. It shows the Plan B logo in a gold ring on a navy panel, the new version number, "A new version is ready", the version the student has now, a large **Update now** button (opens Google Play) and **Later**. "Later" (or tapping outside the sheet) hides it for 24 hours. A newer release than the one put off shows straight away.
+  - **Update required** (the app is too old to use): the same logo design on the full navy screen, an "Update required" label, the student's version beside the latest one, and a gold **Update now** button.
+  - Eight new text strings, drafted in Sinhala for review; two unused ones removed. Ships with the next app build (no new packages).
 - **Website home page, Our Values (the wall of faces):** the first 8 cards now show real student photos, cropped to the card shape. The other 5 keep the sample photos until the rest arrive. Every card has a new Sri Lankan name, job and quote. **These are draft text:** each one must be replaced with the student's real name and words they have approved before launch.
 - **Fixed: Our Values pop-ups showed twice, or away from the photo.** Hovering a face opened two pop-ups. One of them belonged to the hidden phone copy of the same card, so it appeared in the wrong place. Now only the card you point at opens its pop-up.
 - **One CV per student: upload one or build one.** A student now has a single CV — either the one they build in the portal's CV Builder or a PDF they already have.

@@ -33,10 +33,14 @@
     "requiredTitle": "Please update the app",
     "requiredBody": "This version of Plan B Academy is no longer supported. Update to the latest version to keep learning. It only takes a minute.",
     "updateNow": "Update now",
-    "availableTitle": "A new version is available",
-    "availableBody": "Update to get the latest features and fixes.",
-    "update": "Update",
-    "dismiss": "Dismiss update message",
+    "availableTitle": "A new version is ready",
+    "availableBody": "Update Plan B Academy to get the latest features and fixes. It only takes a minute.",
+    "later": "Later",
+    "versionPill": "Version {{version}}",
+    "yourVersion": "You have version {{version}}",
+    "requiredPill": "Update required",
+    "yourVersionLabel": "Your version",
+    "latestVersionLabel": "Latest version",
     "storeFailed": "Could not open the store. Please update Plan B Academy from Google Play."
   },
   "auth": {

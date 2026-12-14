@@ -34,10 +34,14 @@
     "requiredTitle": "කරුණාකර යෙදුම යාවත්කාලීන කරන්න",
     "requiredBody": "Plan B Academy හි මෙම අනුවාදය තවදුරටත් සහාය නොදක්වයි. දිගටම ඉගෙන ගැනීමට නවතම අනුවාදයට යාවත්කාලීන කරන්න. එයට ගත වන්නේ විනාඩියක් පමණි.",
     "updateNow": "දැන් යාවත්කාලීන කරන්න",
-    "availableTitle": "නව අනුවාදයක් ඇත",
-    "availableBody": "නවතම විශේෂාංග සහ නිවැරදි කිරීම් ලබා ගැනීමට යාවත්කාලීන කරන්න.",
-    "update": "යාවත්කාලීන",
-    "dismiss": "යාවත්කාලීන පණිවිඩය වසන්න",
+    "availableTitle": "නව අනුවාදයක් සූදානම්",
+    "availableBody": "නවතම විශේෂාංග සහ නිවැරදි කිරීම් ලබා ගැනීමට Plan B Academy යාවත්කාලීන කරන්න. එයට ගත වන්නේ විනාඩියක් පමණි.",
+    "later": "පසුව",
+    "versionPill": "අනුවාදය {{version}}",
+    "yourVersion": "ඔබ සතු අනුවාදය {{version}}",
+    "requiredPill": "යාවත්කාලීන කිරීම අවශ්‍යයි",
+    "yourVersionLabel": "ඔබගේ අනුවාදය",
+    "latestVersionLabel": "නවතම අනුවාදය",
     "storeFailed": "Store එක විවෘත කළ නොහැකි විය. කරුණාකර Google Play වෙතින් Plan B Academy යාවත්කාලීන කරන්න."
   },
   "auth": {

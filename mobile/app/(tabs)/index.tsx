@@ -26,8 +26,8 @@ import { HomeSearchBar } from '@/features/home/HomeSearchBar';
 import { useHomeSearch } from '@/features/home/useHomeSearch';
 import { ProfileCompletionCard } from '@/features/home/ProfileCompletionCard';
 import { useProfileCompletion } from '@/features/home/useProfileCompletion';
-import { UpdateAvailableBanner } from '@/features/update/UpdateAvailableBanner';
-import { useAppUpdate } from '@/features/update/useAppUpdate';
+import { UpdateAvailableSheet } from '@/features/update/UpdateAvailableSheet';
+import { useUpdatePrompt } from '@/features/update/useUpdatePrompt';
 import { useWishlistToggle } from '@/features/wishlist/useWishlist';
 import { IS_PRODUCTION } from '@/lib/env';
 import { useAuthStore } from '@/stores/authStore';
@@ -196,14 +196,11 @@ export default function HomeScreen() {
   const wishlist = useWishlistToggle();
 
   /*
-   * Home is a tab and stays mounted, so this state is effectively "dismissed for
-   * this app session" — the banner returns on the next cold start until the
-   * student updates. A build below the minimum never gets here: the launch gate
-   * stopped it.
+   * "A new version is ready" rises over Home once the store has a newer build;
+   * "Later" puts it off for a day. A build below the minimum never gets here:
+   * the launch gate stopped it.
    */
-  const update = useAppUpdate();
-  const [updateDismissed, setUpdateDismissed] = useState(false);
-  const showUpdateBanner = update.status === 'available' && !updateDismissed;
+  const updatePrompt = useUpdatePrompt();
 
   /*
    * Home is the ONE screen a student may screenshot, at the client's request.
@@ -309,6 +306,17 @@ export default function HomeScreen() {
         }}
       />
 
+      {updatePrompt.update.storeUrl !== null && (
+        <UpdateAvailableSheet
+          // Never on top of the search sheet: two modals at once stack badly.
+          visible={updatePrompt.visible && !searchOpen}
+          storeUrl={updatePrompt.update.storeUrl}
+          latest={updatePrompt.update.latest}
+          installed={updatePrompt.update.installed}
+          onLater={updatePrompt.later}
+        />
+      )}
+
       <ScrollView
         className="flex-1"
         /*
@@ -365,16 +373,6 @@ export default function HomeScreen() {
             }}
           />
         </View>
-
-        {/* Same spacing as the profile nudge: both are strips in the top group. */}
-        {showUpdateBanner && update.storeUrl !== null && (
-          <View style={{ marginBottom: -PROFILE_NUDGE_PULL_UP }}>
-            <UpdateAvailableBanner
-              storeUrl={update.storeUrl}
-              onDismiss={() => setUpdateDismissed(true)}
-            />
-          </View>
-        )}
 
         {/*
           Removed once the profile is finished rather than switched to a

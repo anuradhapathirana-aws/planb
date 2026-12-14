@@ -9,6 +9,12 @@ export type AppUpdateStatus = 'required' | 'available' | 'current';
 export interface AppUpdate {
   status: AppUpdateStatus;
   storeUrl: string | null;
+  /** This build's version, for "You have version …". */
+  installed: string | null;
+  /** The newest version on the store, for "Version … is ready". */
+  latest: string | null;
+  /** The oldest version the server still accepts. */
+  minimum: string | null;
 }
 
 /**
@@ -55,7 +61,12 @@ export function resolveAppUpdate(config: StudentAppConfig | undefined): AppUpdat
   const platform = Platform.OS === 'ios' ? 'ios' : 'android';
   const target = config?.app_version?.[platform];
   const installed = installedVersion();
-  const storeUrl = target?.store_url ?? null;
+  const versions = {
+    storeUrl: target?.store_url ?? null,
+    installed,
+    latest: target?.latest_version ?? null,
+    minimum: target?.min_version ?? null,
+  };
 
   /*
    * Every doubt resolves to "current". This is a nudge, not a control — no
@@ -63,12 +74,12 @@ export function resolveAppUpdate(config: StudentAppConfig | undefined): AppUpdat
    * older than this build, or a typo in .env must never lock a student out.
    * No store URL means nowhere to send them, so no prompt either.
    */
-  if (!target || !installed || !storeUrl) return { status: 'current', storeUrl };
+  if (!target || !installed || !versions.storeUrl) return { status: 'current', ...versions };
 
-  if (isOlder(installed, target.min_version)) return { status: 'required', storeUrl };
-  if (isOlder(installed, target.latest_version)) return { status: 'available', storeUrl };
+  if (isOlder(installed, target.min_version)) return { status: 'required', ...versions };
+  if (isOlder(installed, target.latest_version)) return { status: 'available', ...versions };
 
-  return { status: 'current', storeUrl };
+  return { status: 'current', ...versions };
 }
 
 /** Where this build stands against the versions the server announced. */
