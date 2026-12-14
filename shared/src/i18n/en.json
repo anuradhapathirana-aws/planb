@@ -733,7 +733,22 @@
     "removeSection": "Remove section",
     "removeSectionConfirm": "Remove this section?",
     "removeSectionBody": "Everything in it will be deleted from your CV when you save.",
-    "previewEmptyName": "Your name"
+    "previewEmptyName": "Your name",
+    "quickPreview": "Preview",
+    "quickPreviewTitle": "CV preview",
+    "quickPreviewNote": "This shows what you have typed, even before you save. Open the PDF to see the exact pages.",
+    "openPdf": "Open PDF",
+    "previewFit": "Whole page",
+    "previewZoom": "Zoom in",
+    "moveSectionUp": "Move section up",
+    "moveSectionDown": "Move section down",
+    "dobPlaceholder": "Select date",
+    "fixErrors": "Some details need fixing. We've opened them for you.",
+    "monthPlaceholder": "Month and year",
+    "clearDate": "Clear",
+    "uploadTypesApp": "PDF, up to 5 MB",
+    "uploadView": "View",
+    "uploadUnavailable": "Uploading a PDF needs the latest version of the app."
   },
   "site": {
     "nav": {

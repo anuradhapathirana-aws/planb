@@ -21,13 +21,7 @@ import { colors } from '@shared/theme/tokens';
 import { getValidationErrors } from '@shared/lib/serverErrors';
 import { fetchMe } from '@/api/auth.api';
 import { errorMessage } from '@/api/client';
-import {
-  deleteProfilePhoto,
-  fetchIndustries,
-  fetchProfessions,
-  updateProfile,
-  uploadProfilePhoto,
-} from '@/api/profile.api';
+import { fetchIndustries, fetchProfessions, updateProfile } from '@/api/profile.api';
 import { Avatar } from '@/components/ui/Avatar';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -37,11 +31,7 @@ import { SegmentedToggle } from '@/components/ui/SegmentedToggle';
 import { SelectField } from '@/components/ui/SelectField';
 import { Text } from '@/components/ui/Text';
 import { useToast } from '@/components/ui/Toast';
-import {
-  getImagePicker,
-  isImagePickerAvailable,
-  type ImagePickerOptions,
-} from '@/lib/imagePicker';
+import { useProfilePhoto } from '@/features/profile/useProfilePhoto';
 import { queryClient } from '@/lib/queryClient';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -55,14 +45,6 @@ export default function EditProfileScreen() {
   const setStudent = useAuthStore((state) => state.setStudent);
 
   const profile = useQuery({ queryKey: ['auth', 'me'], queryFn: fetchMe });
-
-  /*
-   * A dev client built before `expo-image-picker` was added carries no native
-   * module for it (see src/lib/imagePicker.ts). Every other field on this form
-   * still saves, so the photo control explains itself rather than pretending to
-   * work — or taking the screen down on import, which is what used to happen.
-   */
-  const canPickPhoto = isImagePickerAvailable();
 
   // Reference lists change rarely, so they are worth holding for a while —
   // students pay for the data that refetches them.
@@ -166,72 +148,15 @@ export default function EditProfileScreen() {
     },
   });
 
-  const photo = useMutation({
-    mutationFn: (uri: string | null) => (uri ? uploadProfilePhoto(uri) : deleteProfilePhoto()),
-    onSuccess: (updated, uri) => {
-      setStudent(updated);
-      queryClient.setQueryData(['auth', 'me'], updated);
+  const photo = useProfilePhoto();
+  const choosePhotoSource = () => photo.chooseSource(Boolean(student?.profile_photo_url));
 
-      toast.success(uri ? t('profile.photoUpdated') : t('profile.photoRemoved'));
-    },
-    onError: (error) => toast.error(errorMessage(error, t('common.genericError'))),
-  });
-
-  async function pickPhoto(fromCamera: boolean) {
-    const imagePicker = getImagePicker();
-
-    if (!imagePicker) {
-      toast.error(t('profile.photoUnavailable'));
-      return;
-    }
-
-    const permission = fromCamera
-      ? await imagePicker.requestCameraPermissionsAsync()
-      : await imagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permission.granted) {
-      toast.error(t('profile.photoPermission'));
-      return;
-    }
-
-    const options: ImagePickerOptions = {
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      // Square, because the avatar is a circle everywhere it appears.
-      aspect: [1, 1],
-      /*
-       * The backend re-encodes to 600x600 regardless, so uploading a 12MP
-       * original would only be slow and expensive on a Sri Lankan mobile
-       * connection.
-       */
-      quality: 0.8,
-    };
-
-    const result = fromCamera
-      ? await imagePicker.launchCameraAsync(options)
-      : await imagePicker.launchImageLibraryAsync(options);
-
-    const asset = result.canceled ? null : result.assets[0];
-
-    if (asset) photo.mutate(asset.uri);
-  }
-
-  function choosePhotoSource() {
-    Alert.alert(t('profile.changePhotoAction'), undefined, [
-      { text: t('profile.takePhoto'), onPress: () => void pickPhoto(true) },
-      { text: t('profile.choosePhoto'), onPress: () => void pickPhoto(false) },
-      ...(student?.profile_photo_url
-        ? [
-            {
-              text: t('profile.removePhoto'),
-              style: 'destructive' as const,
-              onPress: () => photo.mutate(null),
-            },
-          ]
-        : []),
-      { text: t('common.cancel'), style: 'cancel' as const },
-    ]);
-  }
+  /*
+   * Without the image picker's native module (an older dev client, see
+   * src/lib/imagePicker.ts) every other field still saves, so the photo
+   * control explains itself rather than pretending to work.
+   */
+  const canPickPhoto = photo.canPick;
 
   function leave() {
     // Nothing typed, nothing to lose.
@@ -281,7 +206,7 @@ export default function EditProfileScreen() {
             accessibilityRole="button"
             accessibilityLabel={t('profile.changePhotoAction')}
             onPress={choosePhotoSource}
-            disabled={photo.isPending || !canPickPhoto}
+            disabled={photo.pending || !canPickPhoto}
             className="items-center active:opacity-80"
           >
             <View>
@@ -297,7 +222,7 @@ export default function EditProfileScreen() {
 
             {canPickPhoto && (
               <Text className="mt-3 font-semibold text-primary">
-                {photo.isPending ? t('common.loading') : t('profile.changePhotoAction')}
+                {photo.pending ? t('common.loading') : t('profile.changePhotoAction')}
               </Text>
             )}
           </Pressable>
@@ -312,23 +237,14 @@ export default function EditProfileScreen() {
             </View>
           )}
 
-          {canPickPhoto && student?.profile_photo_url && !photo.isPending && (
+          {canPickPhoto && student?.profile_photo_url && !photo.pending && (
             <Button
               label={t('profile.removePhoto')}
               variant="ghost"
               size="sm"
               icon={Trash2}
               className="mt-1"
-              onPress={() =>
-                Alert.alert(t('profile.removePhotoConfirm'), undefined, [
-                  { text: t('common.cancel'), style: 'cancel' },
-                  {
-                    text: t('profile.removePhoto'),
-                    style: 'destructive',
-                    onPress: () => photo.mutate(null),
-                  },
-                ])
-              }
+              onPress={photo.confirmRemove}
             />
           )}
         </Card>

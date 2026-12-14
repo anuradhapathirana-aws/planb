@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use DOMElement;
 use Dompdf\Canvas;
 use Dompdf\Frame;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -31,14 +32,53 @@ class CvPdfService
     /** @var array<int, string> */
     private const MONTHS = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
+    /** Short: the link is opened the moment the app asks for it. */
+    private const LINK_MINUTES = 15;
+
+    /** As a file download — the portal and the admin panel save it. */
     public function download(StudentCv $cv, Student $student): Response
+    {
+        return $this->respond($cv, $student, inline: false);
+    }
+
+    /**
+     * Shown in the browser rather than saved — the app opens it in an in-app
+     * browser tab, which renders an inline PDF and offers its own save/share.
+     */
+    public function inline(StudentCv $cv, Student $student): Response
+    {
+        return $this->respond($cv, $student, inline: true);
+    }
+
+    /**
+     * A short-lived signed link to the student's built CV as a PDF.
+     *
+     * The app opens it in a browser tab, which carries none of the app's
+     * credentials, so the signature is the authorization — the same reasoning
+     * as lesson playback. The link names the student, never the CV, and always
+     * renders whatever CV they have saved when it is opened.
+     *
+     * @return array{url: string, expires_at: string}
+     */
+    public function link(Student $student): array
+    {
+        $expiresAt = now()->addMinutes(self::LINK_MINUTES);
+
+        return [
+            'url' => URL::temporarySignedRoute('student-cvs.pdf', $expiresAt, ['student' => $student->id]),
+            'expires_at' => $expiresAt->toIso8601String(),
+        ];
+    }
+
+    private function respond(StudentCv $cv, Student $student, bool $inline): Response
     {
         $pdf = $this->make($this->viewData($cv, $this->photoDataUri($student)))
             // Embeds only the glyphs used: ~1.2 MB down to tens of KB, which matters
             // for an email attachment and for a student on mobile data.
             ->setOption('enable_font_subsetting', true);
 
-        $response = $pdf->download($this->fileName($cv, $student));
+        $name = $this->fileName($cv, $student);
+        $response = $inline ? $pdf->stream($name) : $pdf->download($name);
 
         // A CV is personal data: no shared cache may keep a copy.
         $response->headers->set('Cache-Control', 'private, no-store');

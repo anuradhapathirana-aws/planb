@@ -311,6 +311,77 @@ class StudentCvTest extends TestCase
         $this->asStudent()->getJson('/api/v1/student/cv/pdf')->assertNotFound();
     }
 
+    // ------------------------------------------ signed links, for the app's browser
+
+    public function test_the_app_gets_a_signed_link_that_shows_the_pdf_in_the_browser(): void
+    {
+        $this->asStudent()->putJson('/api/v1/student/cv', $this->validCv())->assertOk();
+
+        $url = $this->asStudent()->getJson('/api/v1/student/cv/pdf/link')
+            ->assertOk()
+            ->assertJsonStructure(['data' => ['url', 'expires_at']])
+            ->json('data.url');
+
+        // A browser tab: no token, no session.
+        $this->app['auth']->forgetGuards();
+        $response = $this->get($url)
+            ->assertOk()
+            ->assertHeader('Content-Type', 'application/pdf');
+
+        $this->assertStringStartsWith('%PDF', (string) $response->getContent());
+        $this->assertStringStartsWith('inline', (string) $response->headers->get('Content-Disposition'));
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
+    }
+
+    public function test_there_is_no_pdf_link_before_the_cv_is_saved(): void
+    {
+        $this->asStudent()->getJson('/api/v1/student/cv/pdf/link')->assertNotFound();
+    }
+
+    public function test_the_pdf_route_refuses_a_missing_or_altered_signature(): void
+    {
+        $this->student->builtCv()->create($this->validCv());
+        $other = Student::factory()->create(['is_blocked' => false]);
+        $other->builtCv()->create($this->validCv(['full_name' => 'Someone Else']));
+
+        $this->get("/api/v1/students/{$this->student->id}/cv-pdf")->assertForbidden();
+
+        $url = $this->asStudent()->getJson('/api/v1/student/cv/pdf/link')->json('data.url');
+        $this->app['auth']->forgetGuards();
+
+        // The signature covers the student id: pointing it at another student fails.
+        $tampered = str_replace("/students/{$this->student->id}/", "/students/{$other->id}/", (string) $url);
+        $this->get($tampered)->assertForbidden();
+    }
+
+    public function test_a_blocked_students_pdf_link_stops_working(): void
+    {
+        $this->student->builtCv()->create($this->validCv());
+        $url = $this->asStudent()->getJson('/api/v1/student/cv/pdf/link')->json('data.url');
+
+        $this->student->update(['is_blocked' => true]);
+        $this->app['auth']->forgetGuards();
+
+        $this->get($url)->assertNotFound();
+    }
+
+    public function test_the_app_gets_a_signed_link_to_its_uploaded_pdf(): void
+    {
+        Storage::fake(Student::DOCUMENT_DISK);
+        $this->asStudent()->getJson('/api/v1/student/cv/upload/link')->assertNotFound();
+
+        $this->asStudent()->post('/api/v1/student/cv/upload', ['cv' => $this->pdf()])->assertOk();
+        // Each real request loads the student afresh; this one instance is reused.
+        $this->student->refresh();
+
+        $url = $this->asStudent()->getJson('/api/v1/student/cv/upload/link')
+            ->assertOk()
+            ->json('data.url');
+
+        $this->app['auth']->forgetGuards();
+        $this->get($url)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+    }
+
     // ------------------------------------------------------------------- admin
 
     public function test_an_admin_can_download_a_students_built_cv(): void

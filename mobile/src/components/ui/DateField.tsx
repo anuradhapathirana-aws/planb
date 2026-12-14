@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { useMemo, useState } from 'react';
+import { Pressable, View } from 'react-native';
 import { Calendar } from '@/components/icons';
 import { useTranslation } from 'react-i18next';
 
@@ -8,6 +8,7 @@ import { formatDate } from '@shared/lib/formatters';
 import { cn } from '@/lib/cn';
 import { useLocale } from '@/lib/useLanguage';
 import { Button } from './Button';
+import { PICKER_ITEM_HEIGHT, PICKER_VISIBLE_ITEMS, PickerColumn as Column } from './PickerColumn';
 import { Sheet } from './Sheet';
 import { Text } from './Text';
 
@@ -24,10 +25,6 @@ export interface DateFieldProps {
   /** `glass` matches `Input`'s glass tone: underline, white text, no label row. */
   tone?: 'default' | 'glass';
 }
-
-/** Doubles as the row height, so every item clears the 44px touch minimum. */
-const ITEM_HEIGHT = 44;
-const VISIBLE_ITEMS = 5;
 
 /** Nobody using this app was born before 1930. */
 const EARLIEST_YEAR = 1930;
@@ -247,7 +244,7 @@ export function DateField({
         inside a vertical list fights for the same gesture on Android.
       */}
       <Sheet visible={open} title={label} onClose={() => setOpen(false)} scroll={false}>
-        <View className="flex-row gap-2" style={{ height: ITEM_HEIGHT * VISIBLE_ITEMS }}>
+        <View className="flex-row gap-2" style={{ height: PICKER_ITEM_HEIGHT * PICKER_VISIBLE_ITEMS }}>
           <Column
             label={t('profile.day')}
             items={days.map((day) => ({
@@ -291,83 +288,3 @@ export function DateField({
   );
 }
 
-interface ColumnItem {
-  key: number;
-  text: string;
-  selected: boolean;
-  disabled: boolean;
-}
-
-function Column({
-  label,
-  items,
-  onSelect,
-  flex = 1,
-}: {
-  label: string;
-  items: ColumnItem[];
-  onSelect: (key: number) => void;
-  flex?: number;
-}) {
-  const ref = useRef<ScrollView>(null);
-  const selectedIndex = items.findIndex((item) => item.selected);
-
-  /*
-   * Bring the current value into view when the sheet opens. Without this a 1994
-   * birth date sits sixty rows below the fold and the column looks like nothing
-   * is selected at all.
-   */
-  useEffect(() => {
-    if (selectedIndex < 0) return;
-
-    const offset = Math.max(0, (selectedIndex - Math.floor(VISIBLE_ITEMS / 2)) * ITEM_HEIGHT);
-
-    // One tick's delay: the ScrollView has no measured content on first render.
-    const timer = setTimeout(() => ref.current?.scrollTo({ y: offset, animated: false }), 0);
-
-    return () => clearTimeout(timer);
-  }, [selectedIndex]);
-
-  return (
-    <View style={{ flex }}>
-      <Text variant="caption" className="mb-1 text-center">
-        {label}
-      </Text>
-
-      <ScrollView
-        ref={ref}
-        nestedScrollEnabled
-        showsVerticalScrollIndicator={false}
-        className="rounded-lg border border-border bg-muted"
-      >
-        {items.map((item) => (
-          <Pressable
-            key={item.key}
-            accessibilityRole="radio"
-            accessibilityLabel={item.text}
-            accessibilityState={{ selected: item.selected, disabled: item.disabled }}
-            disabled={item.disabled}
-            onPress={() => onSelect(item.key)}
-            // minHeight, never height — Sinhala glyphs clip in a fixed box.
-            style={{ minHeight: ITEM_HEIGHT }}
-            className={cn(
-              'items-center justify-center px-1 py-2',
-              item.selected && 'bg-primary',
-              item.disabled && 'opacity-30',
-            )}
-          >
-            <Text
-              numberOfLines={1}
-              className={cn(
-                'text-[15px]',
-                item.selected ? 'font-semibold text-primary-foreground' : 'text-foreground',
-              )}
-            >
-              {item.text}
-            </Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
-  );
-}

@@ -4,6 +4,14 @@ All notable changes to this project are documented here. Format loosely follows 
 
 ## Unreleased
 
+### Added
+- **CV Builder in the mobile app.** Profile → **CV Builder** opens the same CV the website builds: personal details, the photo (the profile photo), and the same sections, rules and limits. A student can also upload a PDF instead, and choose which one is in use, as on the website.
+  - **Preview** opens a full-screen picture of the CV straight away, drawn from what the student has typed so far, saved or not. It looks like the PDF (navy sidebar, gold headings), with a "Whole page" / "Zoom in" switch. Its **Open PDF** button saves any changes and opens the real PDF from the server in an in-app browser tab, where the student can save or share it.
+  - Each section's header has its own colour, so the sections are easy to tell apart: green Education, blue Work experience, orange Qualifications, purple Skills, gold Languages, navy Personal details and References, grey for the student's own sections. The "Add section" list uses the same colours.
+  - Less scrolling: the photo and personal details are now one card that folds like the sections (folded once the CV has been saved), Nationality and Date of birth share a line, "Add" and the move/remove buttons share one line at the foot of each section, and spacing is tighter throughout. Nine new text strings, drafted in Sinhala for review.
+  - Job and school dates use a new month-and-year picker. Leaving with unsaved changes asks first, including from Android's back button.
+  - **New endpoints** `GET /student/cv/pdf/link` and `GET /student/cv/upload/link` return a short-lived signed link, because a browser tab cannot carry the app's sign-in token. No new app packages, so it ships without rebuilding the dev client.
+
 ### Changed
 - **Website home page, Our Values (the wall of faces):** the first 8 cards now show real student photos, cropped to the card shape. The other 5 keep the sample photos until the rest arrive. Every card has a new Sri Lankan name, job and quote. **These are draft text:** each one must be replaced with the student's real name and words they have approved before launch.
 - **Fixed: Our Values pop-ups showed twice, or away from the photo.** Hovering a face opened two pop-ups. One of them belonged to the hidden phone copy of the same card, so it appeared in the wrong place. Now only the card you point at opens its pop-up.
