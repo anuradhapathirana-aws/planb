@@ -28,7 +28,13 @@ import { useMediaQuery } from '@/lib/useMediaQuery';
 import { useSessionStore } from '@/stores/sessionStore';
 import { formatDate } from '@shared/lib/formatters';
 import { applyServerValidationErrors, getValidationErrors } from '@shared/lib/serverErrors';
-import { studentCvSchema, toCvPayload, toCvValues, type StudentCvValues } from '@shared/schemas/cv';
+import {
+  keepCvClientKeys,
+  studentCvSchema,
+  toCvPayload,
+  toCvValues,
+  type StudentCvValues,
+} from '@shared/schemas/cv';
 import type { StudentCv } from '@shared/types/cv';
 
 /** Top-level fields a 422 may name; anything else is shown as a toast. */
@@ -166,7 +172,7 @@ function CvBuilderForm({ cv, initial }: { cv: StudentCv; initial: StudentCvValue
     onSuccess: (saved) => {
       setCv(() => saved);
       // The server's cleaned copy, keeping this form's row keys so open cards stay open.
-      form.reset(keepClientKeys(toCvValues(saved), form.getValues()));
+      form.reset(keepCvClientKeys(toCvValues(saved), form.getValues()));
       toast.success(t('cv.saved'));
     },
     onError: (error) => {
@@ -380,27 +386,6 @@ function CvLivePreview({ photoUrl }: { photoUrl: string | null }) {
   const layout = useCvLayout(values);
 
   return <CvPreview values={values} photoUrl={photoUrl} breaks={layout?.breaks ?? null} />;
-}
-
-/**
- * The saved CV comes back in the same order and shape that was sent, so its
- * rows can take the keys of the rows they came from — collapse state and React
- * keys then survive a save instead of every card snapping open.
- */
-function keepClientKeys(next: StudentCvValues, previous: StudentCvValues): StudentCvValues {
-  return {
-    ...next,
-    sections: next.sections.map((section, s) => {
-      const before = previous.sections[s];
-      if (!before || before.type !== section.type) return section;
-
-      return {
-        ...section,
-        client_key: before.client_key,
-        items: section.items.map((item, i) => ({ ...item, client_key: before.items[i]?.client_key ?? item.client_key })),
-      };
-    }),
-  };
 }
 
 function CvBuilderSkeleton() {

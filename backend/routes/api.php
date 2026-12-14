@@ -25,6 +25,7 @@ use App\Http\Controllers\CheckoutRedirectController;
 use App\Http\Controllers\CourseVideoPlaybackController;
 use App\Http\Controllers\PaymentReceiptController;
 use App\Http\Controllers\PaymentWebhookController;
+use App\Http\Controllers\StudentCvPdfController;
 use App\Http\Controllers\StudentDocumentController;
 use App\Http\Controllers\StudentPhotoController;
 use Illuminate\Support\Facades\Route;
@@ -275,4 +276,10 @@ Route::prefix('v1')->group(function () {
         ->name('student-documents.show')
         ->whereIn('document', StudentDocumentType::values())
         ->middleware('signed');
+
+    // The built CV as a PDF, for the app's browser tab. Rendering costs CPU,
+    // hence the tighter limit than the stored-file routes above.
+    Route::get('/students/{student}/cv-pdf', StudentCvPdfController::class)
+        ->name('student-cvs.pdf')
+        ->middleware(['signed', 'throttle:10,1']);
 });

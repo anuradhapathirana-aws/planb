@@ -734,7 +734,22 @@
     "removeSection": "කොටස ඉවත් කරන්න",
     "removeSectionConfirm": "මෙම කොටස ඉවත් කරන්නද?",
     "removeSectionBody": "ඔබ සුරකින විට එහි ඇති සියල්ල ඔබගේ CV එකෙන් මැකී යයි.",
-    "previewEmptyName": "ඔබගේ නම"
+    "previewEmptyName": "ඔබගේ නම",
+    "quickPreview": "පෙරදසුන",
+    "quickPreviewTitle": "CV පෙරදසුන",
+    "quickPreviewNote": "සුරැකීමට පෙර වුවද, ඔබ ටයිප් කළ දේ මෙහි පෙන්වයි. නිවැරදි පිටු බැලීමට PDF එක විවෘත කරන්න.",
+    "openPdf": "PDF විවෘත කරන්න",
+    "previewFit": "මුළු පිටුව",
+    "previewZoom": "විශාල කරන්න",
+    "moveSectionUp": "කොටස ඉහළට ගෙන යන්න",
+    "moveSectionDown": "කොටස පහළට ගෙන යන්න",
+    "dobPlaceholder": "දිනය තෝරන්න",
+    "fixErrors": "සමහර විස්තර නිවැරදි කළ යුතුයි. අපි ඒවා ඔබට විවෘත කර ඇත.",
+    "monthPlaceholder": "මාසය සහ වර්ෂය",
+    "clearDate": "ඉවත් කරන්න",
+    "uploadTypesApp": "PDF, 5 MB දක්වා",
+    "uploadView": "බලන්න",
+    "uploadUnavailable": "PDF එකක් උඩුගත කිරීමට යෙදුමේ නවතම අනුවාදය අවශ්‍යයි."
   },
   "site": {
     "nav": {

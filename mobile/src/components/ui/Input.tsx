@@ -28,6 +28,11 @@ export interface InputProps extends Omit<TextInputProps, 'className' | 'style'> 
    * screen without hiding the help when it is needed.
    */
   tone?: 'default' | 'glass';
+  /**
+   * Leave the label row off, for a list of like inputs whose heading already
+   * says what they are (a CV's skills). `label` stays the accessible name.
+   */
+  hideLabel?: boolean;
 }
 
 /**
@@ -45,6 +50,7 @@ export function Input({
   required = false,
   size = 'default',
   tone = 'default',
+  hideLabel = false,
   multiline = false,
   onFocus,
   onBlur,
@@ -114,16 +120,18 @@ export function Input({
 
   return (
     <View className="w-full">
-      <View className={cn('flex-row items-center gap-1', isSmall ? 'mb-1' : 'mb-1.5')}>
-        {isSmall ? (
-          <Text className="text-[12px] font-medium leading-5 text-foreground">{label}</Text>
-        ) : (
-          <Text variant="label" className="text-foreground">
-            {label}
-          </Text>
-        )}
-        {required && <Text className="text-[11px] font-semibold text-destructive">*</Text>}
-      </View>
+      {hideLabel ? null : (
+        <View className={cn('flex-row items-center gap-1', isSmall ? 'mb-1' : 'mb-1.5')}>
+          {isSmall ? (
+            <Text className="text-[12px] font-medium leading-5 text-foreground">{label}</Text>
+          ) : (
+            <Text variant="label" className="text-foreground">
+              {label}
+            </Text>
+          )}
+          {required && <Text className="text-[11px] font-semibold text-destructive">*</Text>}
+        </View>
+      )}
 
       <View
         className={cn(

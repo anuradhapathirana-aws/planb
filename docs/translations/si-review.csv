@@ -1,4 +1,4 @@
-﻿Key,English,Sinhala (draft),Correction,Notes
+Key,English,Sinhala (draft),Correction,Notes
 common.appName,Plan B,Plan B,,
 common.continue,Continue,ඉදිරියට,,
 common.cancel,Cancel,අවලංගු කරන්න,,
@@ -849,3 +849,18 @@ cv.uploadRemoveLeavesNone,You will have no CV until you upload one or save one h
 cv.uploadRemoved,Uploaded CV removed.,උඩුගත කළ CV එක ඉවත් කළා.,,CV upload or build (Dec 2026)
 cv.uploadWrongType,Your CV must be a PDF file.,ඔබේ CV එක PDF ගොනුවක් විය යුතුය.,,CV upload or build (Dec 2026)
 cv.uploadTooLarge,Your CV must be 5 MB or smaller.,ඔබේ CV එක 5 MB හෝ ඊට අඩු විය යුතුය.,,CV upload or build (Dec 2026)
+cv.fixErrors,Some details need fixing. We've opened them for you.,සමහර විස්තර නිවැරදි කළ යුතුයි. අපි ඒවා ඔබට විවෘත කර ඇත.,,CV Builder in the app (Dec 2026)
+cv.monthPlaceholder,Month and year,මාසය සහ වර්ෂය,,CV Builder in the app (Dec 2026)
+cv.clearDate,Clear,ඉවත් කරන්න,,CV Builder in the app (Dec 2026)
+cv.uploadTypesApp,"PDF, up to 5 MB","PDF, 5 MB දක්වා",,CV Builder in the app (Dec 2026)
+cv.uploadView,View,බලන්න,,CV Builder in the app (Dec 2026)
+cv.uploadUnavailable,Uploading a PDF needs the latest version of the app.,PDF එකක් උඩුගත කිරීමට යෙදුමේ නවතම අනුවාදය අවශ්‍යයි.,,CV Builder in the app (Dec 2026)
+cv.quickPreview,Preview,පෙරදසුන,,CV Builder quick preview (Dec 2026)
+cv.quickPreviewTitle,CV preview,CV පෙරදසුන,,CV Builder quick preview (Dec 2026)
+cv.quickPreviewNote,"This shows what you have typed, even before you save. Open the PDF to see the exact pages.","සුරැකීමට පෙර වුවද, ඔබ ටයිප් කළ දේ මෙහි පෙන්වයි. නිවැරදි පිටු බැලීමට PDF එක විවෘත කරන්න.",,CV Builder quick preview (Dec 2026)
+cv.openPdf,Open PDF,PDF විවෘත කරන්න,,CV Builder quick preview (Dec 2026)
+cv.previewFit,Whole page,මුළු පිටුව,,CV Builder quick preview (Dec 2026)
+cv.previewZoom,Zoom in,විශාල කරන්න,,CV Builder quick preview (Dec 2026)
+cv.moveSectionUp,Move section up,කොටස ඉහළට ගෙන යන්න,,CV Builder quick preview (Dec 2026)
+cv.moveSectionDown,Move section down,කොටස පහළට ගෙන යන්න,,CV Builder quick preview (Dec 2026)
+cv.dobPlaceholder,Select date,දිනය තෝරන්න,,CV Builder quick preview (Dec 2026)

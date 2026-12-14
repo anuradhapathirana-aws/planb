@@ -161,6 +161,10 @@ Route::middleware(['auth:student-web,student', 'student.actor', 'student.active'
     Route::delete('cv/upload', [CvController::class, 'removeUpload']);
     Route::get('cv/upload/file', [CvController::class, 'uploadFile'])->middleware('throttle:20,1');
     Route::put('cv/active', [CvController::class, 'choose'])->middleware('throttle:30,1');
+    // Signed links for the app, which opens a PDF in a browser tab that carries
+    // no Bearer token. The bytes come back through routes in api.php.
+    Route::get('cv/pdf/link', [CvController::class, 'pdfLink'])->middleware('throttle:10,1');
+    Route::get('cv/upload/link', [CvController::class, 'uploadLink'])->middleware('throttle:20,1');
 
     /*
      * Account deletion (Google Play policy). Two steps: email a confirmation

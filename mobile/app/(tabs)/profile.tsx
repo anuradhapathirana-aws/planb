@@ -5,6 +5,7 @@ import { router } from 'expo-router';
 import { useTabBarClearance } from '@/components/shared/TabBar';
 import {
   ChevronRight,
+  FilePen,
   FileText,
   Heart,
   Languages,
@@ -158,6 +159,23 @@ export default function ProfileScreen() {
           </View>
 
           {/*
+            The CV Builder: a screen students open when they apply for work,
+            not daily, so a row here rather than a tab. First in the list
+            because it is the one that leads somewhere — a job.
+          */}
+          <PressableCard
+            accessibilityLabel={t('cv.menuLink')}
+            onPress={() => router.push('/profile/cv')}
+            className="mt-4 flex-row items-center gap-3 p-4"
+          >
+            <FilePen size={18} color={colors['muted-foreground']} />
+
+            <Text className="flex-1 font-medium">{t('cv.menuLink')}</Text>
+
+            <ChevronRight size={20} color={colors['muted-foreground']} />
+          </PressableCard>
+
+          {/*
             Beside Payment history and built the same way: a list students open
             now and then, behind a row rather than a tab. The count appears once
             the list has loaded and is left off at zero — "0" next to a row reads
@@ -170,7 +188,7 @@ export default function ProfileScreen() {
                 : t('wishlist.title')
             }
             onPress={() => router.push('/profile/wishlist')}
-            className="mt-4 flex-row items-center gap-3 p-4"
+            className="mt-3 flex-row items-center gap-3 p-4"
           >
             <Heart size={18} color={colors['muted-foreground']} />
 

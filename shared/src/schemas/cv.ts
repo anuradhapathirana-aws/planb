@@ -216,6 +216,28 @@ export function toCvValues(cv: StudentCv): StudentCvValues {
   };
 }
 
+/**
+ * After a save: the server's cleaned copy, keeping the form's row keys. The CV
+ * comes back in the order and shape it was sent, so each row can take the key
+ * of the row it came from — fold state and React keys then survive a save
+ * instead of every card snapping open.
+ */
+export function keepCvClientKeys(next: StudentCvValues, previous: StudentCvValues): StudentCvValues {
+  return {
+    ...next,
+    sections: next.sections.map((section, s) => {
+      const before = previous.sections[s];
+      if (!before || before.type !== section.type) return section;
+
+      return {
+        ...section,
+        client_key: before.client_key,
+        items: section.items.map((item, i) => ({ ...item, client_key: before.items[i]?.client_key ?? item.client_key })),
+      };
+    }),
+  };
+}
+
 /** Form → server: trimmed, blanks as null, and only the keys each type takes. */
 export function toCvPayload(values: StudentCvValues): StudentCvPayload {
   const blank = (value: string) => (value.trim() === '' ? null : value.trim());

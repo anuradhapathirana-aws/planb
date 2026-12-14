@@ -103,6 +103,29 @@ class CvController extends Controller
         return $this->pdf->download($cv, $student);
     }
 
+    /**
+     * A short-lived link to the built CV's PDF, for a client that cannot send
+     * its credentials with the download — the app opens it in a browser tab.
+     */
+    public function pdfLink(Request $request): JsonResponse
+    {
+        $student = $this->student($request);
+
+        abort_if($student->builtCv === null, Response::HTTP_NOT_FOUND, 'Save your CV before opening it.');
+
+        return response()->json(['data' => $this->pdf->link($student)]);
+    }
+
+    /** The same for the student's own uploaded PDF. */
+    public function uploadLink(Request $request): JsonResponse
+    {
+        $student = $this->student($request);
+
+        abort_if($student->cvMedia() === null, Response::HTTP_NOT_FOUND, 'You have not uploaded a CV.');
+
+        return response()->json(['data' => $this->documents->link($student, StudentDocumentType::Cv)]);
+    }
+
     private function respond(StudentCv $cv, Student $student): JsonResponse
     {
         $cv->setRelation('student', $student);
