@@ -45,6 +45,7 @@ export { default as CloudUpload } from 'lucide-react-native/icons/cloud-upload';
 export { default as Clock } from 'lucide-react-native/icons/clock';
 export { default as Compass } from 'lucide-react-native/icons/compass';
 export { default as CreditCard } from 'lucide-react-native/icons/credit-card';
+export { default as Download } from 'lucide-react-native/icons/download';
 export { default as ExternalLink } from 'lucide-react-native/icons/external-link';
 export { default as Eye } from 'lucide-react-native/icons/eye';
 export { default as FilePen } from 'lucide-react-native/icons/file-pen';

@@ -26,10 +26,14 @@ intro.skipHint,Tap to continue,ඉදිරියට යාමට තට්ට�
 appUpdate.requiredTitle,Please update the app,කරුණාකර යෙදුම යාවත්කාලීන කරන්න,,
 appUpdate.requiredBody,This version of Plan B Academy is no longer supported. Update to the latest version to keep learning. It only takes a minute.,Plan B Academy හි මෙම අනුවාදය තවදුරටත් සහාය නොදක්වයි. දිගටම ඉගෙන ගැනීමට නවතම අනුවාදයට යාවත්කාලීන කරන්න. එයට ගත වන්නේ විනාඩියක් පමණි.,,
 appUpdate.updateNow,Update now,දැන් යාවත්කාලීන කරන්න,,
-appUpdate.availableTitle,A new version is available,නව අනුවාදයක් ඇත,,
-appUpdate.availableBody,Update to get the latest features and fixes.,නවතම විශේෂාංග සහ නිවැරදි කිරීම් ලබා ගැනීමට යාවත්කාලීන කරන්න.,,
-appUpdate.update,Update,යාවත්කාලීන,,
-appUpdate.dismiss,Dismiss update message,යාවත්කාලීන පණිවිඩය වසන්න,,Screen reader label for the X button
+appUpdate.availableTitle,A new version is ready,නව අනුවාදයක් සූදානම්,,Update message redesign (Dec 2026)
+appUpdate.availableBody,Update Plan B Academy to get the latest features and fixes. It only takes a minute.,නවතම විශේෂාංග සහ නිවැරදි කිරීම් ලබා ගැනීමට Plan B Academy යාවත්කාලීන කරන්න. එයට ගත වන්නේ විනාඩියක් පමණි.,,Update message redesign (Dec 2026)
+appUpdate.later,Later,පසුව,,Update message redesign (Dec 2026)
+appUpdate.versionPill,Version {{version}},අනුවාදය {{version}},,"Update message redesign (Dec 2026). {{version}} is a number, e.g. 1.2.0"
+appUpdate.yourVersion,You have version {{version}},ඔබ සතු අනුවාදය {{version}},,Update message redesign (Dec 2026)
+appUpdate.requiredPill,Update required,යාවත්කාලීන කිරීම අවශ්‍යයි,,Update message redesign (Dec 2026)
+appUpdate.yourVersionLabel,Your version,ඔබගේ අනුවාදය,,Update message redesign (Dec 2026)
+appUpdate.latestVersionLabel,Latest version,නවතම අනුවාදය,,Update message redesign (Dec 2026)
 appUpdate.storeFailed,Could not open the store. Please update Plan B Academy from Google Play.,Store එක විවෘත කළ නොහැකි විය. කරුණාකර Google Play වෙතින් Plan B Academy යාවත්කාලීන කරන්න.,,
 auth.brandWelcome,Welcome to PlanB,PlanB වෙත සාදරයෙන් පිළිගනිමු,,
 auth.signInTitle,Sign in,පිවිසෙන්න,,

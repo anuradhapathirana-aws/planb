@@ -117,7 +117,7 @@ export interface StudentAppConfig {
   payments_enabled: boolean;
   /**
    * Where each platform's installed app stands. Below `min_version` the app
-   * blocks with "Update required"; below `latest_version` it offers a banner.
+   * blocks with "Update required"; below `latest_version` it offers a sheet.
    * Any field null means "no prompt" — never block on missing data.
    */
   app_version: {
